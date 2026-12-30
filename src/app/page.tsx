@@ -1,80 +1,32 @@
-import { RsvpForm } from "@/components/RsvpForm";
-
-const EVENT_INFO = [
-  {
-    label: "Thời gian",
-    value: "Thứ Bảy, 18:00 – 20:30",
-    detail: "Đón khách từ 17:45",
-  },
-  {
-    label: "Địa điểm",
-    value: "Không gian Đọc · CTUT",
-    detail: "Trường ĐH Kỹ thuật - Công nghệ Cần Thơ",
-  },
-  {
-    label: "Dress code",
-    value: "Kem · Nâu ấm · Xanh rêu",
-    detail: "Nhẹ nhàng, thoải mái khi đọc sách",
-  },
-] as const;
-
-const TIMELINE = [
-  {
-    time: "18:00",
-    title: "Đón khách & Tặng Bookmark",
-    description:
-      "Check-in bằng Thẻ Mời Điện Tử, nhận bookmark thiết kế riêng từ CLB và chọn một thức uống ấm.",
-  },
-  {
-    time: "18:30",
-    title: "Trạm Trao Đổi Sách “Sách Cũ – Bạn Mới”",
-    description:
-      "Gửi gắm lời nhắn ngắn bên trong cuốn sách bạn mang theo để nó tiếp tục hành trình cùng chủ nhân mới.",
-  },
-  {
-    time: "19:15",
-    title: "Tọa Đàm & Góc Review Sách Hay",
-    description:
-      "Lắng nghe những chia sẻ mộc mạc 3 phút về các trang sách truyền cảm hứng học tập và cuộc sống.",
-  },
-  {
-    time: "20:00",
-    title: "Minigame & Chụp Ảnh Lưu Niệm",
-    description:
-      "Thử tài đoán tên tác phẩm qua câu trích dẫn, nhận quà sách nhỏ và lưu lại khoảnh khắc đáng nhớ.",
-  },
-] as const;
+import { MemberLookup } from "@/components/MemberLookup";
+import { EVENT_CONFIG, OFFICIAL_LOGOS, assetUrl } from "@/lib/config";
+import Image from "next/image";
 
 export default function Home() {
   return (
     <div className="relative min-h-screen overflow-x-clip">
-      <header className="sticky top-0 z-20 border-b border-[#C99A49]/25 bg-[#FAF6F0]/88 backdrop-blur-md">
+      <header className="sticky top-0 z-20 border-b border-[#C99A49]/25 bg-[#FAF6F0]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
           <a
             href="#dau-trang"
             className="flex items-center gap-3 text-[#1B4332] transition hover:opacity-85"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-[#E6CFA0] shadow-sm">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-5 w-5"
-                aria-hidden="true"
-              >
-                <path d="M12 6.5C10.5 5 8 4.5 4 5v13c4-.5 6.5 0 8 1.5 1.5-1.5 4-2 8-1.5V5c-4-.5-6.5 0-8 1.5Z" />
-                <path d="M12 6.5v13" />
-              </svg>
+            <span className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white shadow-sm ring-1 ring-[#C99A49]/40">
+              <Image
+                src={assetUrl("/logo-bookclub.png")}
+                alt="Logo CLB Sách CTUT"
+                width={40}
+                height={40}
+                unoptimized
+                className="h-full w-full object-cover"
+              />
             </span>
             <div className="leading-tight">
               <p className="font-display text-base font-semibold tracking-tight sm:text-lg">
-                CLB Sách CTUT
+                {EVENT_CONFIG.shortName}
               </p>
               <p className="text-[11px] tracking-[0.14em] text-[#1F1A17]/60 uppercase">
-                Thiệp Mời Giao Lưu
+                Thiệp Mời Chính Thức
               </p>
             </div>
           </a>
@@ -93,10 +45,10 @@ export default function Home() {
               Lịch trình
             </a>
             <a
-              href="#xac-nhan"
+              href="#tra-cuu"
               className="text-sm font-medium text-[#1F1A17]/75 transition hover:text-[#1B4332]"
             >
-              Xác nhận
+              Tra cứu thiệp
             </a>
           </nav>
 
@@ -119,16 +71,38 @@ export default function Home() {
           />
 
           <div className="relative mx-auto max-w-3xl text-center">
+            <div className="mb-7 flex items-center justify-center gap-3 sm:gap-5">
+              {OFFICIAL_LOGOS.map((logo) => (
+                <div
+                  key={logo.src}
+                  className="relative flex h-12 w-12 shrink-0 items-center justify-center sm:h-16 sm:w-16"
+                >
+                  <Image
+                    src={logo.src}
+                    alt={logo.alt}
+                    width={64}
+                    height={64}
+                    unoptimized
+                    className={
+                      logo.rounded
+                        ? "h-full w-full rounded-full bg-white/95 object-cover shadow-lg ring-2 ring-[#E6CFA0]/40"
+                        : "h-full w-full object-contain drop-shadow-lg"
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+
             <div className="inline-flex items-center gap-2 rounded-full border border-[#C99A49]/55 bg-[#122E22]/70 px-4 py-1.5 text-xs font-medium tracking-[0.2em] text-[#E6CFA0] uppercase">
-              Thư Mời Trân Trọng · Multi-Zones Edition
+              {EVENT_CONFIG.badgeText} · {EVENT_CONFIG.shortName}
             </div>
 
             <h1 className="mt-7 font-display text-4xl font-semibold leading-[1.12] tracking-tight text-[#FAF6F0] sm:text-6xl">
-              Hẹn Gặp Giữa Những Trang Sách
+              {EVENT_CONFIG.eventTitle}
             </h1>
 
             <p className="mt-4 text-base font-medium tracking-[0.04em] text-[#E6CFA0] sm:text-lg">
-              Đêm Giao Lưu &amp; Đọc Sách · CLB Sách CTUT
+              {EVENT_CONFIG.eventSubtitle}
             </p>
 
             <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[#FAF6F0]/80 sm:text-base">
@@ -138,10 +112,10 @@ export default function Home() {
 
             <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <a
-                href="#xac-nhan"
+                href="#tra-cuu"
                 className="w-full rounded-full bg-[#C99A49] px-8 py-3.5 text-sm font-semibold text-[#122E22] shadow-lg transition hover:bg-[#E6CFA0] sm:w-auto"
               >
-                Xác nhận tham dự
+                Tra cứu thiệp mời
               </a>
               <a
                 href="#lich-trinh"
@@ -153,7 +127,7 @@ export default function Home() {
           </div>
 
           <div className="relative mt-12 grid gap-4 md:grid-cols-3">
-            {EVENT_INFO.map((item) => (
+            {EVENT_CONFIG.infoCards.map((item) => (
               <div
                 key={item.label}
                 className="rounded-2xl border border-[#E6CFA0]/22 bg-[#122E22]/55 p-5 text-left backdrop-blur-xs"
@@ -170,6 +144,22 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </section>
+
+        <section id="tra-cuu" className="mt-20 scroll-mt-24">
+          <div className="mx-auto mb-8 max-w-2xl text-center">
+            <p className="text-xs font-semibold tracking-[0.2em] text-[#C99A49] uppercase">
+              Thiệp Mời Cá Nhân Hóa
+            </p>
+            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#1B4332] sm:text-4xl">
+              Tra Cứu Thiệp Mời Thành Viên
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#1F1A17]/70 sm:text-base">
+              Nhập MSSV hoặc STT của bạn trong danh sách CLB Sách CTUT để mở thiệp mời
+              riêng, sao chép đường link chia sẻ hoặc tải thiệp về dạng ảnh PNG.
+            </p>
+          </div>
+          <MemberLookup />
         </section>
 
         <section
@@ -210,8 +200,7 @@ export default function Home() {
               <path d="M12.5 7C7.8 9.2 5 13.4 5 18.8V25h9v-9H9.5c.3-2.6 1.9-4.9 4.5-6.4L12.5 7Zm14 0c-4.7 2.2-7.5 6.4-7.5 11.8V25h9v-9h-4.5c.3-2.6 1.9-4.9 4.5-6.4L26.5 7Z" />
             </svg>
             <blockquote className="mt-4 font-display text-xl leading-relaxed text-[#1F1A17]">
-              Một cuốn sách hay là một người bạn kiên nhẫn, luôn chờ đúng lúc ta mở ra
-              để cất tiếng nói.
+              {EVENT_CONFIG.slogan}
             </blockquote>
             <p className="mt-4 text-xs tracking-[0.16em] text-[#1B4332] uppercase">
               Không gian Đọc · CTUT Book Club
@@ -233,7 +222,7 @@ export default function Home() {
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TIMELINE.map((slot, index) => (
+            {EVENT_CONFIG.timeline.map((slot, index) => (
               <article
                 key={slot.time}
                 className="flex flex-col rounded-3xl border border-[#C99A49]/35 bg-[#FFFDF9]/95 p-6 shadow-[0_16px_40px_-28px_rgba(31,26,23,0.28)] transition hover:-translate-y-0.5 hover:border-[#1B4332]/50"
@@ -256,28 +245,12 @@ export default function Home() {
             ))}
           </div>
         </section>
-
-        <section id="xac-nhan" className="mt-20 scroll-mt-24">
-          <div className="mx-auto mb-8 max-w-2xl text-center">
-            <p className="text-xs font-semibold tracking-[0.2em] text-[#C99A49] uppercase">
-              RSVP
-            </p>
-            <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-[#1B4332] sm:text-4xl">
-              Xác Nhận Tham Dự
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[#1F1A17]/70 sm:text-base">
-              Để CLB chuẩn bị chu đáo chỗ ngồi, thức uống và bookmark mang tên bạn,
-              hãy điền thông tin bên dưới để nhận Thẻ Mời Điện Tử.
-            </p>
-          </div>
-          <RsvpForm />
-        </section>
       </main>
 
       <footer className="border-t border-[#C99A49]/30 bg-[#F3ECE1]/80">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 py-7 text-center text-xs text-[#1F1A17]/70 sm:flex-row sm:px-8 sm:text-left">
           <p className="font-medium text-[#1B4332]">
-            CLB Sách CTUT · Trường Đại học Kỹ thuật - Công nghệ Cần Thơ
+            {EVENT_CONFIG.shortName} · {EVENT_CONFIG.school}
           </p>
           <p className="font-mono text-[11px] text-[#1F1A17]/60">
             Next.js Multi-Zones · basePath: /minhtri
