@@ -1,25 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf6f0;
-  --foreground: #1f1a17;
-  --forest: #1b4332;
-  --forest-deep: #122e22;
-  --gold: #c99a49;
-  --gold-soft: #e6cfa0;
-  --parchment: #f3ece1;
+  --background: #FAFAFA;
+  --foreground: #1a1a2e;
+  --primary: #3949AB; /* CTUT Blue */
+  --primary-light: #5C6BC0;
+  --primary-dark: #283593;
+  --accent: #1A237E;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-forest: var(--forest);
-  --color-forest-deep: var(--forest-deep);
-  --color-gold: var(--gold);
-  --color-gold-soft: var(--gold-soft);
-  --color-parchment: var(--parchment);
-  --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-playfair-display), Georgia, Cambria, serif;
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-playfair);
+}
+
+* {
+  box-sizing: border-box;
 }
 
 html {
@@ -29,8 +27,71 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  background-image:
-    radial-gradient(circle at 12% 18%, rgba(201, 154, 73, 0.08), transparent 36%),
-    radial-gradient(circle at 88% 8%, rgba(27, 67, 50, 0.07), transparent 40%),
-    linear-gradient(180deg, #faf6f0 0%, #f6efe4 55%, #faf6f0 100%);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Selection color */
+::selection {
+  background: rgba(57, 73, 171, 0.2);
+  color: var(--primary-dark);
+}
+
+/* Custom scrollbar - elegant light */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(57, 73, 171, 0.3);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(57, 73, 171, 0.5);
+}
+
+/* Focus styles */
+*:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Skeleton animation */
+@keyframes skeleton-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #e0e0e0 25%, #f0f0f0 50%, #e0e0e0 75%);
+  background-size: 200% 100%;
+  animation: skeleton-wave 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-wave {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Fade in animation */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp 0.8s ease-out forwards;
 }

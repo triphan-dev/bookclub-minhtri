@@ -1,8 +1,10 @@
 "use client";
 
 import {
-  EVENT_CONFIG,
+  BASE_PATH,
   OFFICIAL_LOGOS,
+  assetUrl,
+  eventConfig,
   formatPositionLines,
 } from "./config";
 import type { InvitationData } from "./invitationApi";
@@ -39,7 +41,7 @@ function wrapLines(
   return lines;
 }
 
-function drawRoundedLogo(
+function drawLogo(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   cx: number,
@@ -52,7 +54,7 @@ function drawRoundedLogo(
     ctx.beginPath();
     ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
     ctx.closePath();
-    ctx.fillStyle = "rgba(255,255,255,0.95)";
+    ctx.fillStyle = "rgba(255,255,255,0.96)";
     ctx.fill();
     ctx.clip();
     ctx.drawImage(img, cx - size / 2, cy - size / 2, size, size);
@@ -61,7 +63,7 @@ function drawRoundedLogo(
     ctx.save();
     ctx.beginPath();
     ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
-    ctx.strokeStyle = "rgba(230,207,160,0.65)";
+    ctx.strokeStyle = "rgba(255,255,255,0.35)";
     ctx.lineWidth = 3;
     ctx.stroke();
     ctx.restore();
@@ -81,7 +83,7 @@ export async function downloadInvitationPng(
     try {
       await document.fonts.ready;
     } catch {
-      // Ignore font readiness errors and draw with fallback fonts.
+      // Fall back to system fonts.
     }
   }
 
@@ -93,260 +95,176 @@ export async function downloadInvitationPng(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Trình duyệt không hỗ trợ xuất ảnh PNG.");
 
-  // Deep forest emerald ceremonial background
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, "#10281E");
-  bg.addColorStop(0.5, "#1B4332");
-  bg.addColorStop(1, "#122E22");
+  // Exact sinhnhat8 dark indigo/violet gradient
+  const bg = ctx.createLinearGradient(0, 0, 0, height);
+  bg.addColorStop(0, "#4a5099");
+  bg.addColorStop(0.5, "#3a3370");
+  bg.addColorStop(1, "#2d2557");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
-  // Subtle golden ambient glows
-  const glowTop = ctx.createRadialGradient(width / 2, 260, 40, width / 2, 260, 560);
-  glowTop.addColorStop(0, "rgba(201,154,73,0.22)");
-  glowTop.addColorStop(1, "rgba(201,154,73,0)");
-  ctx.fillStyle = glowTop;
+  // Radial glow behind title
+  const glow = ctx.createRadialGradient(width / 2, 540, 40, width / 2, 540, 520);
+  glow.addColorStop(0, "rgba(140,158,255,0.28)");
+  glow.addColorStop(1, "rgba(57,73,171,0)");
+  ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
-  const glowBot = ctx.createRadialGradient(width / 2, 1300, 40, width / 2, 1300, 480);
-  glowBot.addColorStop(0, "rgba(230,207,160,0.12)");
-  glowBot.addColorStop(1, "rgba(230,207,160,0)");
-  ctx.fillStyle = glowBot;
-  ctx.fillRect(0, 0, width, height);
-
-  // Double antique gold ornamental frame
-  ctx.strokeStyle = "rgba(201,154,73,0.58)";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(48, 48, width - 96, height - 96);
-
-  ctx.strokeStyle = "rgba(230,207,160,0.28)";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(66, 66, width - 132, height - 132);
-
-  // Corner L-brackets
+  // Corner brackets matching sinhnhat8 Hero
   const corners: Array<[number, number, number, number]> = [
-    [82, 82, 1, 1],
-    [width - 82, 82, -1, 1],
-    [82, height - 82, 1, -1],
-    [width - 82, height - 82, -1, -1],
+    [60, 60, 1, 1],
+    [width - 60, 60, -1, 1],
+    [60, height - 60, 1, -1],
+    [width - 60, height - 60, -1, -1],
   ];
-  ctx.strokeStyle = "#E6CFA0";
+  ctx.strokeStyle = "rgba(255,255,255,0.25)";
   ctx.lineWidth = 4;
   for (const [x, y, dx, dy] of corners) {
     ctx.beginPath();
-    ctx.moveTo(x + dx * 48, y);
+    ctx.moveTo(x + dx * 72, y);
     ctx.lineTo(x, y);
-    ctx.lineTo(x, y + dy * 48);
+    ctx.lineTo(x, y + dy * 72);
     ctx.stroke();
   }
 
-  // Load and render 4 official logos
-  const loadedLogos = await Promise.all(
-    OFFICIAL_LOGOS.map((logo) => loadImage(logo.src))
-  );
-  const logoSize = 96;
-  const logoGap = 40;
-  const totalLogosW = OFFICIAL_LOGOS.length * logoSize + (OFFICIAL_LOGOS.length - 1) * logoGap;
-  const startX = (width - totalLogosW) / 2 + logoSize / 2;
-  const logoY = 190;
+  // Load 4 logos + title image
+  const [logos, titleImg] = await Promise.all([
+    Promise.all(OFFICIAL_LOGOS.map((l) => loadImage(l.src))),
+    loadImage(assetUrl("/events/sinhnhat8/text.png")),
+  ]);
 
-  OFFICIAL_LOGOS.forEach((logo, index) => {
-    const img = loadedLogos[index];
+  const logoSize = 98;
+  const logoGap = 44;
+  const totalW = OFFICIAL_LOGOS.length * logoSize + (OFFICIAL_LOGOS.length - 1) * logoGap;
+  const startX = (width - totalW) / 2 + logoSize / 2;
+  OFFICIAL_LOGOS.forEach((logo, i) => {
+    const img = logos[i];
     if (img) {
-      drawRoundedLogo(
-        ctx,
-        img,
-        startX + index * (logoSize + logoGap),
-        logoY,
-        logoSize,
-        logo.rounded
-      );
+      drawLogo(ctx, img, startX + i * (logoSize + logoGap), 210, logoSize, logo.rounded);
     }
   });
 
   // Club header
   ctx.textAlign = "center";
-  ctx.fillStyle = "#E6CFA0";
-  ctx.font = '600 22px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText(EVENT_CONFIG.clubName.toUpperCase(), width / 2, 298);
+  ctx.fillStyle = "rgba(255,255,255,0.92)";
+  ctx.font = '600 22px "Inter", "Segoe UI", sans-serif';
+  ctx.fillText(eventConfig.fullTitle.toUpperCase(), width / 2, 345);
 
-  ctx.fillStyle = "rgba(250,246,240,0.72)";
-  ctx.font = '400 18px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText(EVENT_CONFIG.school, width / 2, 334);
+  // Title graphic or text fallback
+  if (titleImg) {
+    const maxTitleW = 760;
+    const ratio = titleImg.width / Math.max(titleImg.height, 1);
+    const drawW = maxTitleW;
+    const drawH = maxTitleW / ratio;
+    ctx.drawImage(titleImg, (width - drawW) / 2, 395, drawW, drawH);
+  } else {
+    ctx.fillStyle = "#ffffff";
+    ctx.font = '600 62px "Playfair Display", Georgia, serif';
+    ctx.fillText(eventConfig.title, width / 2, 505);
+  }
 
-  // Badge pill
-  const pillW = 360;
-  const pillH = 48;
-  ctx.fillStyle = "rgba(18,46,34,0.85)";
-  ctx.strokeStyle = "rgba(201,154,73,0.75)";
+  // Divider with 4-point star
+  const divY = 635;
+  ctx.strokeStyle = "rgba(255,255,255,0.35)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect((width - pillW) / 2, 384, pillW, pillH, 24);
-  ctx.fill();
+  ctx.moveTo(320, divY);
+  ctx.lineTo(560, divY);
+  ctx.moveTo(640, divY);
+  ctx.lineTo(880, divY);
   ctx.stroke();
 
-  ctx.fillStyle = "#E6CFA0";
-  ctx.font = '600 19px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText("THIỆP MỜI TRÂN TRỌNG", width / 2, 415);
-
-  // Event main title
-  ctx.fillStyle = "#FAF6F0";
-  ctx.font = '700 58px "Playfair Display", Georgia, serif';
-  ctx.fillText(EVENT_CONFIG.eventTitle, width / 2, 514);
-
-  ctx.fillStyle = "#E6CFA0";
-  ctx.font = '500 26px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText(EVENT_CONFIG.eventSubtitle, width / 2, 566);
-
-  // Ornamental divider
-  ctx.strokeStyle = "rgba(230,207,160,0.4)";
-  ctx.lineWidth = 2;
+  ctx.fillStyle = "#8C9EFF";
   ctx.beginPath();
-  ctx.moveTo(260, 622);
-  ctx.lineTo(565, 622);
-  ctx.moveTo(635, 622);
-  ctx.lineTo(940, 622);
-  ctx.stroke();
-
-  ctx.fillStyle = "#C99A49";
-  ctx.beginPath();
-  ctx.moveTo(width / 2, 608);
-  ctx.lineTo(width / 2 + 12, 622);
-  ctx.lineTo(width / 2, 636);
-  ctx.lineTo(width / 2 - 12, 622);
+  ctx.moveTo(width / 2, divY - 14);
+  ctx.lineTo(width / 2 + 12, divY);
+  ctx.lineTo(width / 2, divY + 14);
+  ctx.lineTo(width / 2 - 12, divY);
   ctx.closePath();
   ctx.fill();
 
-  // Recipient section
-  ctx.fillStyle = "rgba(250,246,240,0.72)";
-  ctx.font = '500 22px "Be Vietnam Pro", "Segoe UI", sans-serif';
-  ctx.fillText("TRÂN TRỌNG KÍNH MỜI", width / 2, 704);
+  // Guest info
+  ctx.fillStyle = "rgba(255,255,255,0.72)";
+  ctx.font = '500 22px "Inter", "Segoe UI", sans-serif';
+  ctx.fillText("TRÂN TRỌNG KÍNH MỜI", width / 2, 725);
 
-  let cursorY = 762;
+  let y = 785;
   if (invitation.salutation) {
-    ctx.fillStyle = "#E6CFA0";
-    ctx.font = '600 28px "Be Vietnam Pro", "Segoe UI", sans-serif';
-    ctx.fillText(invitation.salutation.toUpperCase(), width / 2, cursorY);
-    cursorY += 74;
+    ctx.fillStyle = "#8C9EFF";
+    ctx.font = '600 28px "Inter", "Segoe UI", sans-serif';
+    ctx.fillText(invitation.salutation.toUpperCase(), width / 2, y);
+    y += 76;
   } else {
-    cursorY += 20;
+    y += 22;
   }
 
-  // Fit long names comfortably
-  let nameFontSize = 68;
-  ctx.font = `700 ${nameFontSize}px "Playfair Display", Georgia, serif`;
-  while (ctx.measureText(invitation.fullName).width > 940 && nameFontSize > 40) {
-    nameFontSize -= 4;
-    ctx.font = `700 ${nameFontSize}px "Playfair Display", Georgia, serif`;
+  let nameSize = 72;
+  ctx.font = `400 ${nameSize}px "Playfair Display", Georgia, serif`;
+  while (ctx.measureText(invitation.fullName).width > 960 && nameSize > 42) {
+    nameSize -= 4;
+    ctx.font = `400 ${nameSize}px "Playfair Display", Georgia, serif`;
   }
-  ctx.fillStyle = "#FAF6F0";
-  ctx.fillText(invitation.fullName, width / 2, cursorY);
-  cursorY += 56;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(invitation.fullName, width / 2, y);
+  y += 60;
 
-  // Position lines
   const posLines = formatPositionLines(invitation.position);
-  if (posLines.length > 0) {
-    posLines.forEach((rawLine, idx) => {
-      ctx.font =
-        idx === 0
-          ? '600 25px "Be Vietnam Pro", "Segoe UI", sans-serif'
-          : '400 22px "Be Vietnam Pro", "Segoe UI", sans-serif';
-      ctx.fillStyle = idx === 0 ? "rgba(250,246,240,0.92)" : "rgba(230,207,160,0.82)";
-      const wrapped = wrapLines(ctx, rawLine, 880);
-      wrapped.forEach((line) => {
-        ctx.fillText(line, width / 2, cursorY);
-        cursorY += 36;
-      });
+  posLines.forEach((rawLine) => {
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = '400 25px "Inter", "Segoe UI", sans-serif';
+    wrapLines(ctx, rawLine, 900).forEach((line) => {
+      ctx.fillText(line, width / 2, y);
+      y += 38;
     });
-  }
+  });
 
-  // Student ID — strictly hidden if null/empty
   if (invitation.studentId) {
-    cursorY += 12;
-    ctx.fillStyle = "#E6CFA0";
-    ctx.font = '600 24px ui-monospace, SFMono-Regular, Menlo, monospace';
-    ctx.fillText(`MSSV: ${invitation.studentId}`, width / 2, cursorY);
-    cursorY += 42;
+    y += 12;
+    ctx.fillStyle = "rgba(255,255,255,0.58)";
+    ctx.font = '500 24px ui-monospace, SFMono-Regular, Menlo, monospace';
+    ctx.fillText(`MSSV: ${invitation.studentId}`, width / 2, y);
+    y += 42;
   }
 
-  // Event details card box
-  const boxTop = Math.max(cursorY + 34, 1020);
-  const boxW = 940;
-  const boxH = 260;
+  // Event details box
+  const boxY = Math.max(y + 56, 1080);
+  const boxW = 900;
+  const boxH = 220;
   const boxX = (width - boxW) / 2;
-
-  ctx.fillStyle = "rgba(18,46,34,0.68)";
-  ctx.strokeStyle = "rgba(230,207,160,0.32)";
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.roundRect(boxX, boxTop, boxW, boxH, 28);
+  ctx.roundRect(boxX, boxY, boxW, boxH, 24);
   ctx.fill();
   ctx.stroke();
 
-  const colCenters = [boxX + 170, width / 2, boxX + boxW - 170];
-  const colTitles = ["THỜI GIAN", "ĐỊA ĐIỂM", "DRESS CODE"];
-  const colVals = [
-    EVENT_CONFIG.dateText,
-    EVENT_CONFIG.venueName,
-    EVENT_CONFIG.dressCode,
-  ];
-  const colSubs = [
-    EVENT_CONFIG.checkInText,
-    "ĐH KT-CN Cần Thơ",
-    "Nhẹ nhàng, trang nhã",
-  ];
+  ctx.fillStyle = "#8C9EFF";
+  ctx.font = '600 24px "Inter", "Segoe UI", sans-serif';
+  ctx.fillText(`${eventConfig.time}  —  ${eventConfig.date}`, width / 2, boxY + 68);
 
-  // Subtle vertical separators
-  ctx.strokeStyle = "rgba(230,207,160,0.18)";
-  ctx.lineWidth = 1.5;
-  ctx.beginPath();
-  ctx.moveTo(boxX + 314, boxTop + 44);
-  ctx.lineTo(boxX + 314, boxTop + boxH - 44);
-  ctx.moveTo(boxX + 626, boxTop + 44);
-  ctx.lineTo(boxX + 626, boxTop + boxH - 44);
-  ctx.stroke();
-
-  for (let i = 0; i < 3; i++) {
-    ctx.fillStyle = "#C99A49";
-    ctx.font = '600 18px "Be Vietnam Pro", "Segoe UI", sans-serif';
-    ctx.fillText(colTitles[i], colCenters[i], boxTop + 82);
-
-    ctx.fillStyle = "#FAF6F0";
-    ctx.font = '600 22px "Playfair Display", Georgia, serif';
-    const valLines = wrapLines(ctx, colVals[i], 270);
-    let vy = boxTop + 128;
-    valLines.forEach((l) => {
-      ctx.fillText(l, colCenters[i], vy);
-      vy += 30;
-    });
-
-    ctx.fillStyle = "rgba(250,246,240,0.68)";
-    ctx.font = '400 17px "Be Vietnam Pro", "Segoe UI", sans-serif';
-    ctx.fillText(colSubs[i], colCenters[i], boxTop + 210);
-  }
-
-  // Slogan quote
-  ctx.fillStyle = "rgba(230,207,160,0.88)";
-  ctx.font = 'italic 500 24px "Playfair Display", Georgia, serif';
-  const quoteLines = wrapLines(ctx, `“${EVENT_CONFIG.slogan}”`, 860);
-  let qy = Math.min(boxTop + boxH + 74, 1410);
-  quoteLines.forEach((l) => {
-    ctx.fillText(l, width / 2, qy);
-    qy += 34;
+  ctx.fillStyle = "rgba(255,255,255,0.88)";
+  ctx.font = '400 22px "Inter", "Segoe UI", sans-serif';
+  const locLines = wrapLines(ctx, eventConfig.location, 800);
+  let ly = boxY + 122;
+  locLines.forEach((line) => {
+    ctx.fillText(line, width / 2, ly);
+    ly += 34;
   });
 
-  // Footer link signature
-  ctx.fillStyle = "rgba(250,246,240,0.52)";
-  ctx.font = '500 18px ui-monospace, SFMono-Regular, Menlo, monospace';
-  ctx.fillText(`bookclub.io.vn/minhtri/${invitation.slug}`, width / 2, 1502);
+  ctx.fillStyle = "rgba(140,158,255,0.9)";
+  ctx.font = 'italic 400 26px "Playfair Display", Georgia, serif';
+  ctx.fillText(`“${eventConfig.slogan}”`, width / 2, Math.min(boxY + boxH + 78, 1410));
 
-  // Download PNG
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  ctx.font = '400 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+  ctx.fillText(`bookclub.io.vn${BASE_PATH}/${invitation.slug}`, width / 2, 1485);
+
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob((b) => resolve(b), "image/png")
   );
   const safeSlug = invitation.slug.replace(/[^a-zA-Z0-9_-]/g, "_") || "clb-sach";
   const filename = `thiep-moi-${safeSlug}.png`;
-
   const link = document.createElement("a");
   if (blob) {
     const objectUrl = URL.createObjectURL(blob);
