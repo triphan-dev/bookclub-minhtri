@@ -2,15 +2,22 @@
 
 import ConfettiEffect from "@/components/ConfettiEffect";
 import Footer from "@/components/Footer";
-import { BASE_PATH, assetUrl, eventConfig } from "@/lib/config";
+import {
+  BASE_PATH,
+  assetUrl,
+  eventConfig,
+  formatPositionLines,
+} from "@/lib/config";
 import { downloadInvitationPng } from "@/lib/renderInvitationPng";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
   ArrowLeft,
+  Calendar,
   Check,
   ChevronDown,
   Download,
   Loader2,
+  MapPin,
   Share2,
   Volume2,
   VolumeX
@@ -18,6 +25,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CornerFiligree, GoldDivider, WaxSeal } from "./CardOrnaments";
 import EventCalendar from "./EventCalendar";
 import VenueLocation from "./VenueLocation";
 import YearTimeline from "./YearTimeline";
@@ -29,6 +37,8 @@ interface InvitationCardProps {
   studentId?: string | null; // Hidden when null/empty (e.g. VIP guests)
   slug: string;
 }
+
+type OpenStage = "closed" | "opening" | "opened";
 
 // Deterministic star positions so visuals match original without Math.random() in render
 const COSMIC_STARS = Array.from({ length: 40 }, (_, i) => {
@@ -95,11 +105,10 @@ function AudioControl({ shouldPlay }: { shouldPlay: boolean }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isFading, setIsFading] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const hasAutoPlayedRef = useRef(false); // Track if auto-play has already happened
+  const hasAutoPlayedRef = useRef(false);
   const maxVolume = 0.4;
 
   useEffect(() => {
-    // Create audio element
     const audio = new Audio(assetUrl("/events/sinhnhat8/audio/bg-music.mp3"));
     audio.loop = true;
     audio.volume = 0;
@@ -113,10 +122,9 @@ function AudioControl({ shouldPlay }: { shouldPlay: boolean }) {
     };
   }, []);
 
-  // Auto-play with fade in when shouldPlay becomes true (only once)
   useEffect(() => {
     if (shouldPlay && audioRef.current && !hasAutoPlayedRef.current) {
-      hasAutoPlayedRef.current = true; // Mark as auto-played, won't trigger again
+      hasAutoPlayedRef.current = true;
       const audio = audioRef.current;
       audio.play().then(() => {
         setIsFading(true);
@@ -126,7 +134,7 @@ function AudioControl({ shouldPlay }: { shouldPlay: boolean }) {
           setIsFading(false);
         });
       }).catch(() => {
-        hasAutoPlayedRef.current = false; // Reset if play failed
+        hasAutoPlayedRef.current = false;
       });
     }
   }, [shouldPlay]);
@@ -138,7 +146,6 @@ function AudioControl({ shouldPlay }: { shouldPlay: boolean }) {
     setIsFading(true);
 
     if (isMuted || !isPlaying) {
-      // Turn ON: Fade in
       try {
         await audio.play();
         await fadeAudio(audio, maxVolume, 800);
@@ -148,7 +155,6 @@ function AudioControl({ shouldPlay }: { shouldPlay: boolean }) {
         // Play failed (user interaction required)
       }
     } else {
-      // Turn OFF: Fade out then pause
       await fadeAudio(audio, 0, 800);
       audio.pause();
       setIsMuted(true);
@@ -162,7 +168,7 @@ function AudioControl({ shouldPlay }: { shouldPlay: boolean }) {
     <button
       onClick={toggleAudio}
       disabled={isFading}
-      className={`fixed bottom-6 right-6 z-50 w-12 h-12 bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-all border border-gray-100 rounded-full ${isFading ? "opacity-50" : ""}`}
+      className={`fixed bottom-6 right-6 z-50 w-12 h-12 bg-white shadow-lg flex items-center justify-center hover:bg-gray-50 transition-all border border-[#d4af37]/30 rounded-full cursor-pointer ${isFading ? "opacity-50" : ""}`}
       aria-label={isMuted ? "Bật nhạc" : "Tắt nhạc"}
     >
       {isMuted ? (
@@ -174,6 +180,78 @@ function AudioControl({ shouldPlay }: { shouldPlay: boolean }) {
   );
 }
 
+interface UtilityBarProps {
+  tone: "light" | "dark";
+  copiedLink: boolean;
+  downloadingPng: boolean;
+  onCopyLink: () => void;
+  onDownloadPng: () => void;
+}
+
+function UtilityBar({
+  tone,
+  copiedLink,
+  downloadingPng,
+  onCopyLink,
+  onDownloadPng,
+}: UtilityBarProps) {
+  const pillCls =
+    tone === "dark"
+      ? "bg-white/10 hover:bg-white/18 text-white/90 border-[#e8c97a]/30"
+      : "bg-white/85 hover:bg-white text-[#2f2863] border-[#d4af37]/40 shadow-sm";
+
+  return (
+    <nav
+      aria-label="Công cụ thiệp mời"
+      className="w-full max-w-[560px] mx-auto flex flex-wrap items-center justify-between gap-2"
+    >
+      <Link
+        href="/"
+        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors ${pillCls}`}
+      >
+        <ArrowLeft className="w-3.5 h-3.5" />
+        <span>Tra cứu khác</span>
+      </Link>
+
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={onCopyLink}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors cursor-pointer ${pillCls}`}
+          title="Sao chép link thiệp mời"
+        >
+          {copiedLink ? (
+            <>
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Đã chép link</span>
+            </>
+          ) : (
+            <>
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Sao chép link</span>
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={onDownloadPng}
+          disabled={downloadingPng}
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors cursor-pointer disabled:opacity-60 ${pillCls}`}
+          title="Tải thiệp về dạng ảnh PNG"
+        >
+          {downloadingPng ? (
+            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          ) : (
+            <Download className="w-3.5 h-3.5" />
+          )}
+          <span>{downloadingPng ? "Đang tạo..." : "Tải PNG"}</span>
+        </button>
+      </div>
+    </nav>
+  );
+}
+
 export default function InvitationCard({
   salutation,
   guestName,
@@ -181,25 +259,44 @@ export default function InvitationCard({
   studentId,
   slug,
 }: InvitationCardProps) {
-  const [isOpened, setIsOpened] = useState(false);
+  const [openStage, setOpenStage] = useState<OpenStage>("closed");
+  const [flapBehind, setFlapBehind] = useState(false);
   const [showConfetti, setShowConfetti] = useState(false);
   const [playAudio, setPlayAudio] = useState(false);
   const [isTimelineActive, setIsTimelineActive] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [downloadingPng, setDownloadingPng] = useState(false);
+  const timersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    return () => {
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      timersRef.current = [];
+    };
+  }, []);
+
+  const positionLines = formatPositionLines(guestPosition);
 
   const handleOpen = () => {
-    setIsOpened(true);
-    setShowConfetti(true);
+    if (openStage !== "closed") return;
+    setOpenStage("opening");
 
-    // Play envelope open VFX
+    // Play envelope open sound effect
     const vfx = new Audio(assetUrl("/audio/envelope-open.mp3"));
     vfx.volume = 0.5;
     vfx.play().catch(() => {});
 
-    // Start background music after a short delay
-    setTimeout(() => setPlayAudio(true), 1500);
-    setTimeout(() => setShowConfetti(false), 4000);
+    // Drop flap z-index behind the sliding card once flipped past vertical
+    const tFlap = window.setTimeout(() => setFlapBehind(true), 460);
+    // Reveal full standing card hero + confetti + background music
+    const tOpen = window.setTimeout(() => {
+      setOpenStage("opened");
+      setShowConfetti(true);
+    }, 1180);
+    const tMusic = window.setTimeout(() => setPlayAudio(true), 1750);
+    const tStopConfetti = window.setTimeout(() => setShowConfetti(false), 5400);
+
+    timersRef.current = [tFlap, tOpen, tMusic, tStopConfetti];
   };
 
   const handleCopyLink = async () => {
@@ -215,7 +312,8 @@ export default function InvitationCard({
       document.body.removeChild(ta);
     }
     setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2200);
+    const t = window.setTimeout(() => setCopiedLink(false), 2200);
+    timersRef.current.push(t);
   };
 
   const handleDownloadPng = async () => {
@@ -234,506 +332,618 @@ export default function InvitationCard({
     }
   };
 
-  const floatingBarTheme = isOpened
-    ? "bg-black/25 hover:bg-black/35 text-white/90 border-white/20"
-    : "bg-white/80 hover:bg-white text-[#3949AB] border-[#3949AB]/20 shadow-sm";
-
   return (
     <div className="min-h-screen bg-white">
       {/* Confetti */}
       <AnimatePresence>{showConfetti && <ConfettiEffect />}</AnimatePresence>
 
-      {/* Discreet floating utility pills (keeps original layout & animations untouched) */}
-      <div className="fixed top-3 inset-x-0 z-40 px-3 sm:px-5 flex items-center justify-between pointer-events-none">
-        <Link
-          href="/"
-          className={`pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors ${floatingBarTheme}`}
-        >
-          <ArrowLeft className="w-3.5 h-3.5" />
-          <span className="hidden sm:inline">Tra cứu thiệp</span>
-        </Link>
-
-        <div className="pointer-events-auto flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleCopyLink}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors cursor-pointer ${floatingBarTheme}`}
-            title="Sao chép link thiệp mời"
-          >
-            {copiedLink ? (
-              <>
-                <Check className="w-3.5 h-3.5" />
-                <span>Đã chép link</span>
-              </>
-            ) : (
-              <>
-                <Share2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Sao chép link thiệp</span>
-              </>
-            )}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleDownloadPng}
-            disabled={downloadingPng}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors cursor-pointer disabled:opacity-60 ${floatingBarTheme}`}
-            title="Tải thiệp về dạng ảnh PNG"
-          >
-            {downloadingPng ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-            ) : (
-              <Download className="w-3.5 h-3.5" />
-            )}
-            <span className="hidden sm:inline">
-              {downloadingPng ? "Đang tạo..." : "Tải thiệp PNG"}
-            </span>
-          </button>
-        </div>
-      </div>
-
       <AnimatePresence mode="wait">
-        {!isOpened ? (
-          // Envelope (closed state) - Redesigned (exact sinhnhat8)
+        {openStage !== "opened" ? (
+          /* =================================================================
+             3D WAX-SEAL ENVELOPE (CLOSED & OPENING STATES)
+             ================================================================= */
           <motion.div
-            key="envelope"
+            key="envelope-stage"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.5 }}
-            className="min-h-screen flex items-center justify-center p-6 relative overflow-hidden"
+            exit={{ opacity: 0, scale: 0.96 }}
+            transition={{ duration: 0.48 }}
+            className="min-h-screen flex flex-col items-center justify-between px-4 py-5 sm:py-8 relative overflow-hidden bg-gradient-to-br from-[#eceef7] via-[#f6f4ef] to-[#e4e7f4]"
           >
-            {/* Rich gradient background */}
-            <div className="absolute inset-0 bg-gradient-to-br from-[#3949AB]/10 via-white to-[#3949AB]/5" />
+            {/* Subtle paper noise over backdrop */}
+            <div className="absolute inset-0 paper-grain" aria-hidden="true" />
 
-            {/* Decorative pattern overlay */}
-            <div
-              className="absolute inset-0 opacity-[0.03]"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%233949AB' stroke-width='1'%3E%3Ccircle cx='30' cy='30' r='20' stroke-opacity='.5'/%3E%3Ccircle cx='30' cy='30' r='10' stroke-opacity='.3'/%3E%3C/g%3E%3C/svg%3E")`,
-              }}
-            />
-
-            {/* Floating decorative elements */}
+            {/* Soft floating background rings */}
             <motion.div
-              animate={{ y: [-10, 10, -10], rotate: [0, 5, 0] }}
-              transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-[15%] left-[10%] w-16 h-16 border border-[#3949AB]/10 rounded-full"
-            />
-            <motion.div
-              animate={{ y: [10, -10, 10], scale: [1, 1.1, 1] }}
-              transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-[25%] right-[8%] w-24 h-24 bg-[#3949AB]/5 rounded-full blur-xl"
-            />
-            <motion.div
-              animate={{ x: [-10, 10, -10] }}
+              animate={{ y: [-12, 12, -12], rotate: [0, 6, 0] }}
               transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute bottom-[20%] left-[15%] w-20 h-20 border border-[#3949AB]/10 rounded-full"
+              className="absolute top-[14%] left-[8%] w-24 h-24 border border-[#d4af37]/25 rounded-full pointer-events-none"
             />
             <motion.div
-              animate={{ y: [5, -15, 5], opacity: [0.3, 0.6, 0.3] }}
-              transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute bottom-[30%] right-[12%] w-12 h-12 bg-[#3949AB]/10 rounded-full"
+              animate={{ y: [10, -10, 10], scale: [1, 1.08, 1] }}
+              transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+              className="absolute bottom-[16%] right-[9%] w-32 h-32 bg-[#3949AB]/8 rounded-full blur-2xl pointer-events-none"
             />
 
-            {/* Small sparkle dots */}
-            <motion.div
-              animate={{ opacity: [0.2, 0.5, 0.2] }}
-              transition={{ duration: 3, repeat: Infinity }}
-              className="absolute top-[35%] left-[25%] w-2 h-2 bg-[#3949AB]/30 rounded-full"
-            />
-            <motion.div
-              animate={{ opacity: [0.3, 0.6, 0.3] }}
-              transition={{ duration: 4, repeat: Infinity, delay: 1 }}
-              className="absolute top-[45%] right-[20%] w-2 h-2 bg-[#3949AB]/30 rounded-full"
-            />
-            <motion.div
-              animate={{ opacity: [0.2, 0.4, 0.2] }}
-              transition={{ duration: 3.5, repeat: Infinity, delay: 0.5 }}
-              className="absolute bottom-[40%] left-[30%] w-1.5 h-1.5 bg-[#3949AB]/40 rounded-full"
-            />
-
-            <div
-              className="relative cursor-pointer group max-w-md w-full z-10"
-              onClick={handleOpen}
-            >
-              {/* Main envelope card */}
-              <motion.div
-                whileHover={{ y: -5, boxShadow: "0 25px 50px -12px rgba(57, 73, 171, 0.25)" }}
-                transition={{ type: "spring", stiffness: 300 }}
-                className="bg-white/90 backdrop-blur-sm border border-[#3949AB]/20 shadow-2xl p-10 md:p-12 text-center relative overflow-hidden"
-              >
-                {/* Corner decorations - enhanced */}
-                <div className="absolute top-4 left-4 w-8 h-8">
-                  <div className="absolute top-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#3949AB]/40 to-transparent" />
-                  <div className="absolute top-0 left-0 w-0.5 h-full bg-gradient-to-b from-[#3949AB]/40 to-transparent" />
-                </div>
-                <div className="absolute top-4 right-4 w-8 h-8">
-                  <div className="absolute top-0 right-0 w-full h-0.5 bg-gradient-to-l from-[#3949AB]/40 to-transparent" />
-                  <div className="absolute top-0 right-0 w-0.5 h-full bg-gradient-to-b from-[#3949AB]/40 to-transparent" />
-                </div>
-                <div className="absolute bottom-4 left-4 w-8 h-8">
-                  <div className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-[#3949AB]/40 to-transparent" />
-                  <div className="absolute bottom-0 left-0 w-0.5 h-full bg-gradient-to-t from-[#3949AB]/40 to-transparent" />
-                </div>
-                <div className="absolute bottom-4 right-4 w-8 h-8">
-                  <div className="absolute bottom-0 right-0 w-full h-0.5 bg-gradient-to-l from-[#3949AB]/40 to-transparent" />
-                  <div className="absolute bottom-0 right-0 w-0.5 h-full bg-gradient-to-t from-[#3949AB]/40 to-transparent" />
-                </div>
-
-                {/* Logos */}
-                <div className="flex justify-center items-center gap-3 md:gap-6 mb-8">
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    className="relative flex items-center justify-center w-[55px] h-[55px] md:w-[70px] md:h-[70px]"
-                  >
-                    <Image
-                      src={assetUrl("/logo-doan.png")}
-                      alt="Logo Đoàn"
-                      width={70}
-                      height={70}
-                      unoptimized
-                      className="object-contain drop-shadow-lg"
-                    />
-                  </motion.div>
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    className="relative w-[55px] h-[55px] md:w-[70px] md:h-[70px]"
-                  >
-                    <Image
-                      src={assetUrl("/logo-hoi.png")}
-                      alt="Logo Hội"
-                      width={70}
-                      height={70}
-                      unoptimized
-                      className="rounded-full shadow-lg w-full h-full object-cover"
-                    />
-                  </motion.div>
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    className="relative w-[55px] h-[55px] md:w-[70px] md:h-[70px]"
-                  >
-                    <Image
-                      src={assetUrl("/logo-ctut.png")}
-                      alt="CTUT Logo"
-                      width={70}
-                      height={70}
-                      unoptimized
-                      className="rounded-full shadow-lg w-full h-full object-cover"
-                    />
-                  </motion.div>
-                  <motion.div
-                    whileHover={{ scale: 1.05 }}
-                    className="relative w-[55px] h-[55px] md:w-[70px] md:h-[70px]"
-                  >
-                    <Image
-                      src={assetUrl("/logo-bookclub.png")}
-                      alt="BookClub Logo"
-                      width={70}
-                      height={70}
-                      unoptimized
-                      className="rounded-full shadow-lg w-full h-full object-cover"
-                    />
-                  </motion.div>
-                </div>
-
-                {/* Badge */}
-                <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#3949AB]/5 rounded-full mb-4">
-                  <svg className="w-3 h-3 text-[#3949AB] fill-current" viewBox="0 0 24 24">
-                    <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-                  </svg>
-                  <p className="text-[#3949AB] text-xs tracking-[0.2em] uppercase font-medium">
-                    Thiệp Mời
-                  </p>
-                  <svg className="w-3 h-3 text-[#3949AB] fill-current" viewBox="0 0 24 24">
-                    <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-                  </svg>
-                </div>
-
-                <div className="w-20 h-0.5 bg-gradient-to-r from-transparent via-[#3949AB]/30 to-transparent mx-auto mb-6" />
-
-                <p className="text-gray-400 text-sm mb-3">Kính gửi</p>
-                {salutation && (
-                  <p className="text-[#3949AB] text-sm font-medium uppercase tracking-wider mb-1">
-                    {salutation}
-                  </p>
-                )}
-                <h3 className="text-2xl md:text-3xl text-gray-800 font-light mb-2" style={{ fontFamily: "serif" }}>
-                  {guestName}
-                </h3>
-                {guestPosition && (
-                  <p className="text-gray-500 text-sm mb-2">
-                    {guestPosition}
-                  </p>
-                )}
-                {studentId && (
-                  <p className="text-gray-400 text-xs font-mono mb-6">
-                    MSSV: {studentId}
-                  </p>
-                )}
-                {!guestPosition && !studentId && <div className="mb-6" />}
-                {guestPosition && !studentId && <div className="mb-6" />}
-
-                {/* Open button with enhanced style */}
-                <motion.div
-                  animate={{ scale: [1, 1.03, 1] }}
-                  transition={{ repeat: Infinity, duration: 2.5, ease: "easeInOut" }}
-                  className="relative inline-block"
-                >
-                  <div className="absolute inset-0 bg-[#3949AB] blur-xl opacity-30 rounded-full" />
-                  <div className="relative inline-flex items-center px-8 py-4 bg-gradient-to-r from-[#3949AB] to-[#5C6BC0] text-white text-sm tracking-wider uppercase rounded-full shadow-lg">
-                    Nhấn để mở thiệp
-                  </div>
-                </motion.div>
-
-                {/* Seal stamp decoration */}
-                <div className="absolute -bottom-4 -right-4 w-24 h-24 opacity-10">
-                  <svg viewBox="0 0 100 100" className="w-full h-full text-[#3949AB] fill-current">
-                    <circle cx="50" cy="50" r="45" stroke="currentColor" strokeWidth="2" fill="none" />
-                    <circle cx="50" cy="50" r="35" stroke="currentColor" strokeWidth="1" fill="none" />
-                    <text x="50" y="55" textAnchor="middle" fontSize="12" fontWeight="bold">CLB</text>
-                  </svg>
-                </div>
-              </motion.div>
-
-              {/* Shadow effect */}
-              <div className="absolute -bottom-4 left-4 right-4 h-8 bg-gradient-to-b from-black/5 to-transparent blur-xl" />
+            {/* Top slim utility bar (never overlaps envelope) */}
+            <div className="relative z-20 w-full">
+              <UtilityBar
+                tone="light"
+                copiedLink={copiedLink}
+                downloadingPng={downloadingPng}
+                onCopyLink={handleCopyLink}
+                onDownloadPng={handleDownloadPng}
+              />
             </div>
+
+            {/* Centered 3D Envelope Assembly */}
+            <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-[460px] my-auto pt-10 pb-6">
+              <div className="w-full envelope-perspective">
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={handleOpen}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      handleOpen();
+                    }
+                  }}
+                  aria-label="Chạm vào dấu sáp để mở thiệp"
+                  className="relative w-full aspect-[4/3] min-h-[300px] sm:min-h-[345px] cursor-pointer select-none preserve-3d group focus:outline-none"
+                >
+                  {/* Realistic ground shadow beneath envelope */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute -bottom-5 left-5 right-5 h-10 rounded-full bg-[#1a183b]/25 blur-xl transition-opacity duration-500"
+                  />
+
+                  {/* Layer 1: Envelope back wall & deep royal indigo inner lining */}
+                  <div
+                    className="absolute inset-0 rounded-xl overflow-hidden shadow-[0_24px_55px_-16px_rgba(26,24,59,0.38)] border border-[#c9b487]/65"
+                    style={{
+                      background:
+                        "linear-gradient(160deg, #322a66 0%, #241d4c 60%, #1b153b 100%)",
+                    }}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 opacity-[0.14]"
+                      style={{
+                        backgroundImage:
+                          "radial-gradient(circle at 50% 40%, #e8c97a 0.9px, transparent 1.1px)",
+                        backgroundSize: "18px 18px",
+                      }}
+                    />
+                  </div>
+
+                  {/* Layer 2: Sliding inner invitation card peeking out on open */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      openStage === "opening"
+                        ? { y: -124, scale: 1.02 }
+                        : { y: 0, scale: 0.95 }
+                    }
+                    transition={{
+                      delay: openStage === "opening" ? 0.42 : 0,
+                      duration: 0.7,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="absolute inset-x-4 top-3 bottom-3 z-[15] rounded-lg overflow-hidden border border-[#d4af37]/80 shadow-2xl flex flex-col items-center justify-center px-4 text-center"
+                    style={{
+                      background:
+                        "linear-gradient(165deg, #3e377d 0%, #2f2863 60%, #221c4b 100%)",
+                    }}
+                  >
+                    <div className="absolute inset-2 rounded border border-dashed border-[#e8c97a]/45 pointer-events-none" />
+                    <div className="absolute inset-0 paper-grain-dark" aria-hidden="true" />
+                    <div className="relative z-10 flex items-center justify-center gap-2 mb-2.5">
+                      <Image src={assetUrl("/logo-doan.png")} alt="Logo Đoàn" width={28} height={28} unoptimized className="w-7 h-7 object-contain" />
+                      <Image src={assetUrl("/logo-hoi.png")} alt="Logo Hội" width={28} height={28} unoptimized className="w-7 h-7 rounded-full object-cover bg-white/95" />
+                      <Image src={assetUrl("/logo-ctut.png")} alt="CTUT Logo" width={28} height={28} unoptimized className="w-7 h-7 rounded-full object-cover bg-white/95" />
+                      <Image src={assetUrl("/logo-bookclub.png")} alt="BookClub Logo" width={28} height={28} unoptimized className="w-7 h-7 rounded-full object-cover bg-white/95" />
+                    </div>
+                    <p className="relative z-10 text-[9.5px] tracking-[0.26em] uppercase text-[#e8c97a] font-semibold">
+                      Thiệp Mời Trân Trọng
+                    </p>
+                    <p
+                      className="relative z-10 mt-1 text-white text-lg sm:text-xl font-medium"
+                      style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                    >
+                      {guestName}
+                    </p>
+                    <p className="relative z-10 mt-1 text-[10px] text-white/65 tracking-wider">
+                      {eventConfig.time} — {eventConfig.date}
+                    </p>
+                  </motion.div>
+
+                  {/* Layer 3: Left paper fold */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 z-[20] rounded-xl overflow-hidden pointer-events-none"
+                    style={{ clipPath: "polygon(0 0, 52% 52%, 0 100%)" }}
+                  >
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(125deg, #f9f5ec 0%, #ede4d3 68%, #e2d5be 100%)",
+                      }}
+                    />
+                    <div className="absolute inset-0 paper-grain" />
+                  </div>
+
+                  {/* Layer 3: Right paper fold */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 z-[20] rounded-xl overflow-hidden pointer-events-none"
+                    style={{ clipPath: "polygon(100% 0, 48% 52%, 100% 100%)" }}
+                  >
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(235deg, #f9f5ec 0%, #ede4d3 68%, #dfd1b8 100%)",
+                      }}
+                    />
+                    <div className="absolute inset-0 paper-grain" />
+                  </div>
+
+                  {/* Layer 4: Bottom triangular pocket + gold crease lines */}
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 z-[22] rounded-xl overflow-hidden pointer-events-none"
+                    style={{
+                      clipPath: "polygon(0 100%, 50% 42%, 100% 100%)",
+                      filter: "drop-shadow(0 -2px 5px rgba(45, 36, 18, 0.12))",
+                    }}
+                  >
+                    <div
+                      className="absolute inset-0"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, #fcfaf4 0%, #f5eee0 55%, #eae0cb 100%)",
+                      }}
+                    />
+                    <div className="absolute inset-0 paper-grain" />
+                  </div>
+
+                  {/* Gold seam hairlines across front folds */}
+                  <svg
+                    viewBox="0 0 400 300"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    className="absolute inset-0 z-[23] w-full h-full pointer-events-none rounded-xl"
+                  >
+                    <line x1="0" y1="300" x2="200" y2="126" stroke="#d4af37" strokeWidth="1" opacity="0.45" />
+                    <line x1="400" y1="300" x2="200" y2="126" stroke="#d4af37" strokeWidth="1" opacity="0.45" />
+                  </svg>
+
+                  {/* Recipient Addressee Plate on lower envelope pocket */}
+                  <div className="absolute inset-x-4 bottom-4 sm:bottom-5 z-[26] text-center pointer-events-none">
+                    <div className="inline-block max-w-[92%] px-4 py-2 rounded-lg bg-[#fffdf9]/82 backdrop-blur-[2px] border border-[#d4af37]/38 shadow-sm">
+                      <p className="text-[10px] tracking-[0.22em] uppercase text-[#8b6d28] font-semibold">
+                        Kính gửi
+                      </p>
+                      {salutation && (
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#3949AB] leading-tight mt-0.5">
+                          {salutation}
+                        </p>
+                      )}
+                      <p
+                        className="text-lg sm:text-[21px] font-semibold text-[#1f1a3d] leading-snug"
+                        style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                      >
+                        {guestName}
+                      </p>
+                      {positionLines.length > 0 && (
+                        <p className="text-[10.5px] sm:text-[11px] text-[#4b4560] line-clamp-2 leading-snug mt-0.5">
+                          {positionLines[0]}
+                        </p>
+                      )}
+                      {studentId && (
+                        <p className="text-[10px] font-mono text-[#6a6380] mt-0.5 tracking-wider">
+                          MSSV: {studentId}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Layer 5: Top Triangular Envelope Flap with Gold Edge Trim (3D rotateX) */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      openStage === "opening"
+                        ? { rotateX: -175 }
+                        : { rotateX: 0 }
+                    }
+                    transition={{
+                      delay: openStage === "opening" ? 0.16 : 0,
+                      duration: 0.62,
+                      ease: [0.4, 0, 0.2, 1],
+                    }}
+                    style={{
+                      transformOrigin: "top center",
+                      zIndex: flapBehind ? 10 : 30,
+                      backfaceVisibility: "visible",
+                    }}
+                    className="absolute inset-x-0 top-0 h-[56%] pointer-events-none"
+                  >
+                    <div
+                      className="absolute inset-0 overflow-hidden"
+                      style={{
+                        clipPath: "polygon(0 0, 100% 0, 50% 100%)",
+                        filter: "drop-shadow(0 6px 10px rgba(34, 24, 52, 0.18))",
+                      }}
+                    >
+                      <div
+                        className="absolute inset-0"
+                        style={{
+                          background:
+                            "linear-gradient(180deg, #fffdf9 0%, #f7f1e4 62%, #ebe0ca 100%)",
+                        }}
+                      />
+                      <div className="absolute inset-0 paper-grain" />
+                    </div>
+
+                    {/* Gold double-stitch trim along flap triangle */}
+                    <svg
+                      viewBox="0 0 400 170"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                      className="absolute inset-0 w-full h-full"
+                    >
+                      <polyline
+                        points="0,2 200,168 400,2"
+                        fill="none"
+                        stroke="#d4af37"
+                        strokeWidth="2.4"
+                        opacity="0.78"
+                      />
+                      <polyline
+                        points="14,5 200,156 386,5"
+                        fill="none"
+                        stroke="#e8c97a"
+                        strokeWidth="1"
+                        strokeDasharray="4 4"
+                        opacity="0.75"
+                      />
+                    </svg>
+                  </motion.div>
+
+                  {/* Layer 6: 3D Metallic Wax Seal centered at flap apex */}
+                  <motion.div
+                    initial={false}
+                    animate={
+                      openStage === "opening"
+                        ? { scale: [1, 1.18, 0.65], opacity: [1, 1, 0], y: -12 }
+                        : { scale: [1, 1.03, 1], opacity: 1, y: 0 }
+                    }
+                    transition={
+                      openStage === "opening"
+                        ? { duration: 0.3, ease: "easeOut" }
+                        : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
+                    }
+                    className="absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 z-[40]"
+                  >
+                    <div className="wax-seal-btn rounded-full">
+                      <WaxSeal size="md" />
+                    </div>
+                  </motion.div>
+                </div>
+              </div>
+
+              {/* Subtle interactive hint below envelope */}
+              <motion.p
+                animate={
+                  openStage === "opening"
+                    ? { opacity: 0 }
+                    : { opacity: [0.65, 1, 0.65] }
+                }
+                transition={
+                  openStage === "opening"
+                    ? { duration: 0.2 }
+                    : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
+                }
+                className="mt-10 text-xs sm:text-sm tracking-[0.16em] uppercase font-medium text-[#3949AB] text-center"
+              >
+                Chạm vào dấu sáp để mở thiệp
+              </motion.p>
+            </div>
+
+            <p className="relative z-10 text-[11px] text-[#6d6a85] tracking-wider">
+              {eventConfig.fullTitle}
+            </p>
           </motion.div>
         ) : (
-          // Landing page style invitation (exact sinhnhat8)
+          /* =================================================================
+             OPENED INVITATION — STANDING PHYSICAL CARD HERO + APPENDIX PAGES
+             ================================================================= */
           <motion.div
-            key="invitation"
+            key="invitation-opened"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.6 }}
             className="min-h-screen"
           >
             {/* Audio Control */}
             <AudioControl shouldPlay={playAudio} />
 
-            {/* Hero Section - Dark Theme */}
-            <section className="min-h-screen flex flex-col items-center justify-center px-6 py-16 relative overflow-hidden bg-[#3a3370]">
-              {/* Rich background - dark gradient */}
-              <div className="absolute inset-0 bg-gradient-to-b from-[#4a5099] via-[#3a3370] to-[#2d2557]" />
+            {/* Hero Section — Cosmic indigo-violet backdrop with standing physical card */}
+            <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-6 pb-12 relative overflow-hidden bg-[#2d265e]">
+              {/* Deep cosmic indigo gradient */}
+              <div className="absolute inset-0 bg-gradient-to-b from-[#3f4488] via-[#2e2761] to-[#1e1844]" />
 
               {/* Decorative pattern overlay */}
               <div
-                className="absolute inset-0 opacity-10"
+                aria-hidden="true"
+                className="absolute inset-0 opacity-[0.08]"
                 style={{
-                  backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Ccircle cx='30' cy='30' r='20' stroke-opacity='.2'/%3E%3Ccircle cx='30' cy='30' r='10' stroke-opacity='.15'/%3E%3C/g%3E%3C/svg%3E")`,
+                  backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23e8c97a' stroke-width='0.8'%3E%3Ccircle cx='30' cy='30' r='20' stroke-opacity='.25'/%3E%3Ccircle cx='30' cy='30' r='10' stroke-opacity='.18'/%3E%3C/g%3E%3C/svg%3E")`,
                 }}
               />
 
-              {/* Floating decorative elements */}
+              {/* Ambient floating rings & stars */}
               <motion.div
-                animate={{ y: [-25, 25, -25], x: [-8, 8, -8] }}
+                animate={{ y: [-20, 20, -20], x: [-6, 6, -6] }}
                 transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute top-16 left-[8%] w-40 h-40 border-2 border-white/10 rounded-full"
+                className="absolute top-20 left-[6%] w-40 h-40 border border-[#e8c97a]/15 rounded-full pointer-events-none"
               />
               <motion.div
-                animate={{ y: [20, -20, 20], rotate: [0, 360] }}
+                animate={{ y: [18, -18, 18], rotate: [0, 360] }}
                 transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                className="absolute top-32 right-[10%] w-28 h-28 border border-white/15 rounded-full"
+                className="absolute top-36 right-[8%] w-28 h-28 border border-white/12 rounded-full pointer-events-none"
               />
               <motion.div
-                animate={{ y: [-15, 15, -15], scale: [1, 1.1, 1] }}
+                animate={{ y: [-14, 14, -14], scale: [1, 1.08, 1] }}
                 transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute bottom-32 left-[15%] w-24 h-24 bg-[#3949AB]/20 rounded-full blur-md"
+                className="absolute bottom-28 left-[12%] w-28 h-28 bg-[#d4af37]/10 rounded-full blur-2xl pointer-events-none"
               />
-              <motion.div
-                animate={{ y: [15, -15, 15] }}
-                transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute bottom-48 right-[8%] w-32 h-32 bg-[#5C6BC0]/15 rounded-full blur-md"
-              />
-
-              {/* Animated 4-pointed stars */}
               <motion.div
                 animate={{ rotate: [0, 360], scale: [1, 1.2, 1] }}
-                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-                className="absolute top-24 left-[25%]"
+                transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+                className="absolute top-24 left-[22%] pointer-events-none"
               >
-                <svg className="w-6 h-6 text-white/20 fill-current" viewBox="0 0 24 24">
+                <svg className="w-5 h-5 text-[#e8c97a]/25 fill-current" viewBox="0 0 24 24">
                   <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
                 </svg>
               </motion.div>
               <motion.div
                 animate={{ rotate: [360, 0], scale: [1, 1.3, 1] }}
-                transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-                className="absolute bottom-36 right-[22%]"
+                transition={{ duration: 26, repeat: Infinity, ease: "linear" }}
+                className="absolute bottom-32 right-[18%] pointer-events-none"
               >
-                <svg className="w-8 h-8 text-white/15 fill-current" viewBox="0 0 24 24">
-                  <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-                </svg>
-              </motion.div>
-              <motion.div
-                animate={{ rotate: [0, -360] }}
-                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                className="absolute top-1/2 left-[5%]"
-              >
-                <svg className="w-4 h-4 text-white/25 fill-current" viewBox="0 0 24 24">
+                <svg className="w-7 h-7 text-white/18 fill-current" viewBox="0 0 24 24">
                   <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
                 </svg>
               </motion.div>
 
-              {/* Corner decorations */}
-              <div className="absolute top-6 left-6 w-14 h-14 border-l-2 border-t-2 border-white/20" />
-              <div className="absolute top-6 right-6 w-14 h-14 border-r-2 border-t-2 border-white/20" />
-              <div className="absolute bottom-6 left-6 w-14 h-14 border-l-2 border-b-2 border-white/20" />
-              <div className="absolute bottom-6 right-6 w-14 h-14 border-r-2 border-b-2 border-white/20" />
+              {/* Slim Utility Bar — cleanly separated ABOVE the standing card */}
+              <div className="relative z-20 w-full mb-5">
+                <UtilityBar
+                  tone="dark"
+                  copiedLink={copiedLink}
+                  downloadingPng={downloadingPng}
+                  onCopyLink={handleCopyLink}
+                  onDownloadPng={handleDownloadPng}
+                />
+              </div>
 
-              {/* Radial glow behind content */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-radial from-[#3949AB]/20 via-transparent to-transparent rounded-full blur-3xl" />
-
-              <motion.div
-                initial={{ opacity: 0, y: 30 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8 }}
-                className="text-center max-w-2xl relative z-10"
+              {/* Physical Standing Invitation Card */}
+              <motion.article
+                initial={{ opacity: 0, y: 28, scale: 0.96 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 w-full max-w-[560px] rounded-[26px] p-[6px] shadow-[0_36px_80px_-20px_rgba(8,6,28,0.82),0_12px_30px_-8px_rgba(0,0,0,0.45)]"
+                style={{
+                  background:
+                    "linear-gradient(145deg, rgba(232,201,122,0.75) 0%, rgba(168,128,42,0.4) 50%, rgba(232,201,122,0.72) 100%)",
+                }}
               >
-                {/* Logos with glow */}
-                <div className="flex justify-center items-center gap-3 md:gap-8 mb-10">
-                  <div className="relative w-[60px] h-[60px] md:w-[90px] md:h-[90px] flex items-center justify-center">
-                    <div className="absolute -inset-3 bg-[#3949AB]/30 rounded-full blur-xl" />
-                    <Image
-                      src={assetUrl("/logo-doan.png")}
-                      alt="Logo Đoàn"
-                      width={90}
-                      height={90}
-                      unoptimized
-                      className="relative object-contain drop-shadow-2xl"
-                    />
-                  </div>
-                  <div className="relative w-[60px] h-[60px] md:w-[90px] md:h-[90px]">
-                    <div className="absolute -inset-3 bg-[#3949AB]/30 rounded-full blur-xl" />
-                    <Image
-                      src={assetUrl("/logo-hoi.png")}
-                      alt="Logo Hội"
-                      width={90}
-                      height={90}
-                      unoptimized
-                      className="relative rounded-full shadow-2xl ring-2 ring-white/20 w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="relative w-[60px] h-[60px] md:w-[90px] md:h-[90px]">
-                    <div className="absolute -inset-3 bg-[#3949AB]/30 rounded-full blur-xl" />
-                    <Image
-                      src={assetUrl("/logo-ctut.png")}
-                      alt="CTUT Logo"
-                      width={90}
-                      height={90}
-                      unoptimized
-                      className="relative rounded-full shadow-2xl ring-2 ring-white/20 w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="relative w-[60px] h-[60px] md:w-[90px] md:h-[90px]">
-                    <div className="absolute -inset-3 bg-[#3949AB]/30 rounded-full blur-xl" />
-                    <Image
-                      src={assetUrl("/logo-bookclub.png")}
-                      alt="BookClub Logo"
-                      width={90}
-                      height={90}
-                      unoptimized
-                      className="relative rounded-full shadow-2xl ring-2 ring-white/20 w-full h-full object-cover"
-                    />
+                <div
+                  className="relative rounded-[21px] overflow-hidden px-5 py-9 sm:px-10 sm:py-11 text-center"
+                  style={{
+                    background:
+                      "linear-gradient(168deg, #3e377d 0%, #312a66 52%, #241e50 100%)",
+                  }}
+                >
+                  {/* Tactile archival paper grain */}
+                  <div className="absolute inset-0 paper-grain-dark" aria-hidden="true" />
+
+                  {/* Inner radial champagne glow */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[420px] h-[280px] rounded-full blur-3xl opacity-35"
+                    style={{
+                      background:
+                        "radial-gradient(circle, rgba(232,201,122,0.35) 0%, transparent 72%)",
+                    }}
+                  />
+
+                  {/* Inner double dashed antique-gold border */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[11px] rounded-[14px] border border-[#e8c97a]/45"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-[16px] rounded-[11px] border border-dashed border-[#d4af37]/30"
+                  />
+
+                  {/* 4 Crisp Filigree Corner Ornaments */}
+                  <CornerFiligree position="tl" />
+                  <CornerFiligree position="tr" />
+                  <CornerFiligree position="bl" />
+                  <CornerFiligree position="br" />
+
+                  {/* Card Inner Content */}
+                  <div className="relative z-10">
+                    {/* 4 Official Logos */}
+                    <div className="flex justify-center items-center gap-2.5 sm:gap-5 mb-5">
+                      <div className="relative w-11 h-11 sm:w-14 sm:h-14 flex items-center justify-center">
+                        <Image
+                          src={assetUrl("/logo-doan.png")}
+                          alt="Logo Đoàn"
+                          width={56}
+                          height={56}
+                          unoptimized
+                          className="object-contain drop-shadow-lg"
+                        />
+                      </div>
+                      <div className="relative w-11 h-11 sm:w-14 sm:h-14">
+                        <Image
+                          src={assetUrl("/logo-hoi.png")}
+                          alt="Logo Hội"
+                          width={56}
+                          height={56}
+                          unoptimized
+                          className="rounded-full shadow-lg ring-1 ring-[#e8c97a]/55 bg-white/95 w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="relative w-11 h-11 sm:w-14 sm:h-14">
+                        <Image
+                          src={assetUrl("/logo-ctut.png")}
+                          alt="CTUT Logo"
+                          width={56}
+                          height={56}
+                          unoptimized
+                          className="rounded-full shadow-lg ring-1 ring-[#e8c97a]/55 bg-white/95 w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="relative w-11 h-11 sm:w-14 sm:h-14">
+                        <Image
+                          src={assetUrl("/logo-bookclub.png")}
+                          alt="BookClub Logo"
+                          width={56}
+                          height={56}
+                          unoptimized
+                          className="rounded-full shadow-lg ring-1 ring-[#e8c97a]/55 bg-white/95 w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    <p className="text-[#f3dc9a] text-[10px] sm:text-[11px] tracking-[0.26em] uppercase font-semibold">
+                      {eventConfig.fullTitle}
+                    </p>
+
+                    {/* Gilded badge pill */}
+                    <div className="mt-3 inline-flex items-center gap-2 px-4 py-1 rounded-full border border-[#d4af37]/55 bg-[#1e1844]/60">
+                      <span className="w-1 h-1 rounded-full bg-[#e8c97a]" />
+                      <span className="text-[#e8c97a] text-[10px] sm:text-[11px] tracking-[0.24em] uppercase font-semibold">
+                        Thiệp Mời
+                      </span>
+                      <span className="w-1 h-1 rounded-full bg-[#e8c97a]" />
+                    </div>
+
+                    {/* Title image with soft cloud glow */}
+                    <div className="relative flex justify-center items-center my-2">
+                      <motion.div
+                        animate={{ opacity: [0.32, 0.52, 0.32], scale: [1, 1.04, 1] }}
+                        transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
+                        className="absolute -inset-6 bg-gradient-to-r from-pink-400/20 via-purple-400/28 to-indigo-400/24 blur-2xl rounded-full"
+                      />
+                      <Image
+                        src={assetUrl("/events/sinhnhat8/text.png")}
+                        alt={eventConfig.title}
+                        width={360}
+                        height={90}
+                        className="relative max-w-[300px] sm:max-w-[340px] w-full h-auto drop-shadow-lg"
+                        priority
+                        unoptimized
+                      />
+                    </div>
+
+                    <GoldDivider className="my-5" />
+
+                    {/* Recipient Formal Block */}
+                    <p className="text-white/72 text-[11px] tracking-[0.26em] uppercase font-medium">
+                      Trân trọng kính mời
+                    </p>
+
+                    {salutation && (
+                      <p className="mt-2 text-[#e8c97a] text-xs sm:text-sm font-semibold uppercase tracking-[0.16em]">
+                        {salutation}
+                      </p>
+                    )}
+
+                    {/* Delicate ornamental hairline above/below recipient name */}
+                    <div className="mx-auto mt-2.5 mb-2 max-w-[260px] h-px bg-gradient-to-r from-transparent via-[#e8c97a]/55 to-transparent" />
+                    <h1
+                      className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight gold-shimmer-text px-2"
+                      style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                    >
+                      {guestName}
+                    </h1>
+                    <div className="mx-auto mt-2 mb-3 max-w-[260px] h-px bg-gradient-to-r from-transparent via-[#e8c97a]/55 to-transparent" />
+
+                    {positionLines.length > 0 && (
+                      <div className="space-y-1 max-w-md mx-auto">
+                        {positionLines.map((line, idx) => (
+                          <p
+                            key={`${line}-${idx}`}
+                            className={
+                              idx === 0
+                                ? "text-white/90 text-xs sm:text-sm font-medium leading-snug"
+                                : "text-[#e8c97a]/78 text-[11.5px] sm:text-xs leading-snug"
+                            }
+                          >
+                            {line}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+
+                    {studentId && (
+                      <p className="mt-3 inline-block px-3.5 py-1 rounded-full border border-[#e8c97a]/35 bg-[#1b153c]/70 text-[#e8c97a] text-xs font-mono tracking-widest">
+                        MSSV: {studentId}
+                      </p>
+                    )}
+
+                    {/* Compact Gilded Event Summary Strip */}
+                    <div className="mt-6 rounded-2xl border border-[#d4af37]/38 bg-[#1e1844]/58 px-4 py-3.5 text-left space-y-2">
+                      <div className="flex items-center gap-2.5 text-xs sm:text-[13px] text-white/90">
+                        <Calendar className="w-4 h-4 text-[#e8c97a] shrink-0" />
+                        <span className="font-medium">
+                          {eventConfig.time} — {eventConfig.date}
+                        </span>
+                      </div>
+                      <div className="h-px bg-[#e8c97a]/18" />
+                      <div className="flex items-start gap-2.5 text-xs sm:text-[13px] text-white/85">
+                        <MapPin className="w-4 h-4 text-[#e8c97a] shrink-0 mt-0.5" />
+                        <span className="leading-snug">{eventConfig.location}</span>
+                      </div>
+                    </div>
+
+                    {/* Small embossed wax seal signature at card foot */}
+                    <div className="mt-6 flex flex-col items-center justify-center gap-1">
+                      <WaxSeal size="sm" className="drop-shadow-lg" />
+                      <p className="text-[10px] font-mono text-white/45 tracking-wider">
+                        bookclub.io.vn{BASE_PATH}/{slug}
+                      </p>
+                    </div>
                   </div>
                 </div>
-
-                <p className="text-white text-xs tracking-[0.3em] uppercase font-medium">
-                  {eventConfig.fullTitle}
-                </p>
-
-                {/* Title image with colorful cloud effect */}
-                <div className="relative flex justify-center items-center">
-                  {/* Colorful cloud glow behind */}
-                  <motion.div
-                    animate={{
-                      opacity: [0.4, 0.6, 0.4],
-                      scale: [1, 1.05, 1]
-                    }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -inset-8 bg-gradient-to-r from-pink-500/30 via-purple-500/40 to-blue-500/30 blur-3xl rounded-full"
-                  />
-                  <motion.div
-                    animate={{
-                      opacity: [0.3, 0.5, 0.3],
-                      x: [-5, 5, -5]
-                    }}
-                    transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -inset-6 bg-gradient-to-l from-cyan-400/20 via-violet-500/30 to-fuchsia-400/20 blur-2xl rounded-full"
-                  />
-                  {/* Skeleton placeholder */}
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-[300px] h-[60px] bg-white/10 rounded animate-pulse" />
-                  </div>
-                  <Image
-                    src={assetUrl("/events/sinhnhat8/text.png")}
-                    alt={eventConfig.title}
-                    width={400}
-                    height={100}
-                    className="relative max-w-full h-auto my-2 transition-opacity duration-500"
-                    priority
-                    unoptimized
-                    onLoad={(e) => {
-                      const img = e.currentTarget;
-                      img.style.opacity = "1";
-                      const skeleton = img.previousElementSibling as HTMLElement;
-                      if (skeleton) skeleton.style.display = "none";
-                    }}
-                    style={{ opacity: 0 }}
-                  />
-                </div>
-
-                <div className="flex items-center justify-center gap-4 mb-8">
-                  <div className="w-16 h-px bg-gradient-to-r from-transparent to-white/40" />
-                  <svg className="w-5 h-5 text-[#8C9EFF] fill-current" viewBox="0 0 24 24">
-                    <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-                  </svg>
-                  <div className="w-16 h-px bg-gradient-to-l from-transparent to-white/40" />
-                </div>
-
-                <p className="text-white/70 text-xs tracking-[0.2em] uppercase mb-3">
-                  Trân trọng kính mời
-                </p>
-
-                {salutation && (
-                  <p className="text-[#8C9EFF] text-sm font-medium uppercase tracking-wider mb-1">
-                    {salutation}
-                  </p>
-                )}
-                <h2 className="text-3xl md:text-4xl text-white font-light mb-2" style={{ fontFamily: "serif" }}>
-                  {guestName}
-                </h2>
-                {guestPosition && (
-                  <p className="text-white/70 text-sm md:text-base mb-1">
-                    {guestPosition}
-                  </p>
-                )}
-                {studentId && (
-                  <p className="text-white/50 text-xs font-mono">
-                    MSSV: {studentId}
-                  </p>
-                )}
-              </motion.div>
+              </motion.article>
 
               {/* Scroll indicator */}
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1 }}
-                className="absolute bottom-8"
+                className="mt-7 flex flex-col items-center gap-1 text-white/50 text-[11px] tracking-wider"
               >
+                <span>Cuộn xuống xem lịch trình &amp; hành trình 8 năm</span>
                 <motion.div
-                  animate={{ y: [0, 8, 0] }}
-                  transition={{ repeat: Infinity, duration: 1.5 }}
-                  className="text-white/40"
+                  animate={{ y: [0, 6, 0] }}
+                  transition={{ repeat: Infinity, duration: 1.6 }}
                 >
-                  <ChevronDown className="w-8 h-8" />
+                  <ChevronDown className="w-6 h-6 text-[#e8c97a]/70" />
                 </motion.div>
               </motion.div>
             </section>
 
-            {/* Event Details Section */}
+            {/* Event Details Section (Appendix) */}
             <section className="py-12 md:py-20 px-4 md:px-6 bg-white">
               <div className="max-w-3xl mx-auto">
                 <ScrollReveal>
@@ -746,14 +956,12 @@ export default function InvitationCard({
                 </ScrollReveal>
 
                 <div className="flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 md:gap-10">
-                  {/* Calendar component */}
                   <ScrollReveal delay={0.1}>
                     <div className="flex-shrink-0">
                       <EventCalendar />
                     </div>
                   </ScrollReveal>
 
-                  {/* Venue Location component */}
                   <ScrollReveal delay={0.2}>
                     <div className="w-full lg:w-auto lg:flex-1">
                       <VenueLocation />
@@ -776,7 +984,6 @@ export default function InvitationCard({
 
             {/* 8 Years Timeline Section */}
             <section className="py-24 px-6 relative overflow-hidden bg-gradient-to-b from-[#3949AB] via-[#3949AB]/90 to-[#5C6BC0]">
-              {/* Decorative elements */}
               <div
                 className="absolute inset-0 opacity-10"
                 style={{
@@ -784,7 +991,6 @@ export default function InvitationCard({
                 }}
               />
 
-              {/* Floating circles */}
               <motion.div
                 animate={{ y: [-15, 15, -15], x: [-5, 5, -5] }}
                 transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
@@ -827,7 +1033,6 @@ export default function InvitationCard({
                       2018 - 2026
                     </p>
 
-                    {/* Explore Timeline Button with smooth transition */}
                     <AnimatePresence mode="wait">
                       {!isTimelineActive ? (
                         <motion.button
@@ -839,9 +1044,8 @@ export default function InvitationCard({
                           onClick={() => setIsTimelineActive(true)}
                           whileHover={{ scale: 1.02, boxShadow: "0 0 60px -15px rgba(100, 149, 237, 0.6)" }}
                           whileTap={{ scale: 0.98 }}
-                          className="group relative w-full max-w-md aspect-square mx-auto rounded-[2.5rem] shadow-2xl flex flex-col items-center justify-center border border-white/20 overflow-hidden bg-[#0a0a2a]"
+                          className="group relative w-full max-w-md aspect-square mx-auto rounded-[2.5rem] shadow-2xl flex flex-col items-center justify-center border border-white/20 overflow-hidden bg-[#0a0a2a] cursor-pointer"
                         >
-                          {/* Deep Space Background with Image */}
                           <div className="absolute inset-0">
                             <Image
                               src={assetUrl("/events/sinhnhat8/cosmos-bg.jpg")}
@@ -853,7 +1057,6 @@ export default function InvitationCard({
                             <div className="absolute inset-0 bg-gradient-to-br from-[#3949AB]/50 to-transparent mix-blend-overlay" />
                           </div>
 
-                          {/* Deterministic Stars Effect */}
                           {COSMIC_STARS.map((star, i) => (
                             <motion.div
                               key={i}
@@ -877,10 +1080,8 @@ export default function InvitationCard({
                             />
                           ))}
 
-                          {/* Shine Effect */}
                           <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/5 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-[2s] ease-in-out z-10" />
 
-                          {/* Main Content */}
                           <div className="relative z-10 flex flex-col items-center gap-4 text-center p-6">
                             <span className="text-sm md:text-base font-bold tracking-[0.4em] uppercase text-blue-100/80 whitespace-nowrap">
                               Bấm để xem
@@ -899,7 +1100,6 @@ export default function InvitationCard({
                             </motion.div>
                           </div>
 
-                          {/* Corner Accents - Scaled up */}
                           <div className="absolute top-6 left-6 w-8 h-8 border-t-2 border-l-2 border-white/30 rounded-tl-xl" />
                           <div className="absolute top-6 right-6 w-8 h-8 border-t-2 border-r-2 border-white/30 rounded-tr-xl" />
                           <div className="absolute bottom-6 left-6 w-8 h-8 border-b-2 border-l-2 border-white/30 rounded-bl-xl" />
@@ -925,7 +1125,7 @@ export default function InvitationCard({
                             whileHover={{ scale: 1.1, backgroundColor: "rgba(255,255,255,0.2)" }}
                             whileTap={{ scale: 0.95 }}
                             onClick={() => setIsTimelineActive(false)}
-                            className="px-6 py-2 rounded-full border border-white/30 text-white/80 text-sm hover:text-white transition-colors bg-white/10 backdrop-blur-sm flex items-center gap-2"
+                            className="px-6 py-2 rounded-full border border-white/30 text-white/80 text-sm hover:text-white transition-colors bg-white/10 backdrop-blur-sm flex items-center gap-2 cursor-pointer"
                           >
                             <span>Thu gọn</span>
                             <ChevronDown className="w-4 h-4 rotate-180" />
@@ -940,7 +1140,7 @@ export default function InvitationCard({
               </div>
             </section>
 
-            {/* Year Timeline - Each year with unique layout */}
+            {/* Year Timeline */}
             <AnimatePresence>
               {isTimelineActive && (
                 <motion.div

@@ -1,6 +1,7 @@
 "use client";
 
 import Footer from "@/components/Footer";
+import { CornerFiligree, GoldDivider, WaxSeal } from "@/components/sinhnhat8/CardOrnaments";
 import { assetUrl, eventConfig } from "@/lib/config";
 import { getInvitationByMember } from "@/lib/invitationApi";
 import { AnimatePresence, motion } from "framer-motion";
@@ -42,289 +43,274 @@ export default function HomeLookupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-gray-900">
-      {/* Hero Section (exact sinhnhat8) */}
-      <section className="min-h-screen flex flex-col items-center justify-center px-6 py-12 relative overflow-hidden bg-[#3a3370]">
-        {/* Rich background - dark gradient */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#4a5099] via-[#3a3370] to-[#2d2557]" />
+    <div className="min-h-screen flex flex-col bg-[#2d265e] text-gray-900">
+      <section className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-12 relative overflow-hidden">
+        {/* Deep cosmic indigo-violet backdrop */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#3f4488] via-[#2e2761] to-[#1e1844]" />
 
-        {/* Decorative pattern overlay */}
+        {/* Subtle ornamental pattern */}
         <div
-          className="absolute inset-0 opacity-10"
+          aria-hidden="true"
+          className="absolute inset-0 opacity-[0.08]"
           style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23fff' stroke-width='1'%3E%3Ccircle cx='30' cy='30' r='20' stroke-opacity='.2'/%3E%3Ccircle cx='30' cy='30' r='10' stroke-opacity='.15'/%3E%3C/g%3E%3C/svg%3E")`,
+            backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23e8c97a' stroke-width='0.8'%3E%3Ccircle cx='30' cy='30' r='20' stroke-opacity='.25'/%3E%3Ccircle cx='30' cy='30' r='10' stroke-opacity='.18'/%3E%3C/g%3E%3C/svg%3E")`,
           }}
         />
 
-        {/* Floating decorative elements */}
+        {/* Ambient floating rings & stars */}
         <motion.div
-          animate={{ y: [-25, 25, -25], x: [-8, 8, -8] }}
+          animate={{ y: [-20, 20, -20], x: [-6, 6, -6] }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-16 left-[8%] w-40 h-40 border-2 border-white/10 rounded-full"
+          className="absolute top-16 left-[8%] w-36 h-36 border border-[#e8c97a]/15 rounded-full pointer-events-none"
         />
         <motion.div
-          animate={{ y: [20, -20, 20], rotate: [0, 360] }}
+          animate={{ y: [18, -18, 18], rotate: [0, 360] }}
           transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-          className="absolute top-32 right-[10%] w-28 h-28 border border-white/15 rounded-full"
+          className="absolute bottom-20 right-[10%] w-28 h-28 border border-white/12 rounded-full pointer-events-none"
         />
-        <motion.div
-          animate={{ y: [-15, 15, -15], scale: [1, 1.1, 1] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-32 left-[15%] w-24 h-24 bg-[#3949AB]/20 rounded-full blur-md"
-        />
-        <motion.div
-          animate={{ y: [15, -15, 15] }}
-          transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute bottom-48 right-[8%] w-32 h-32 bg-[#5C6BC0]/15 rounded-full blur-md"
-        />
-
-        {/* Animated 4-pointed stars */}
         <motion.div
           animate={{ rotate: [0, 360], scale: [1, 1.2, 1] }}
-          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
-          className="absolute top-24 left-[25%]"
+          transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
+          className="absolute top-24 right-[20%] pointer-events-none"
         >
-          <svg className="w-6 h-6 text-white/20 fill-current" viewBox="0 0 24 24">
-            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-          </svg>
-        </motion.div>
-        <motion.div
-          animate={{ rotate: [360, 0], scale: [1, 1.3, 1] }}
-          transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-          className="absolute bottom-36 right-[22%]"
-        >
-          <svg className="w-8 h-8 text-white/15 fill-current" viewBox="0 0 24 24">
-            <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
-          </svg>
-        </motion.div>
-        <motion.div
-          animate={{ rotate: [0, -360] }}
-          transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-          className="absolute top-1/2 left-[5%]"
-        >
-          <svg className="w-4 h-4 text-white/25 fill-current" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-[#e8c97a]/30 fill-current" viewBox="0 0 24 24">
             <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
           </svg>
         </motion.div>
 
-        {/* Radial glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-gradient-radial from-[#3949AB]/20 via-transparent to-transparent rounded-full blur-3xl" />
-
+        {/* Closed Envelope / Invitation Front Card */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1 }}
-          className="text-center max-w-md w-full relative z-10"
+          initial={{ opacity: 0, y: 26, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+          className="relative z-10 w-full max-w-[490px] rounded-[24px] p-[5px] shadow-[0_34px_75px_-18px_rgba(8,6,28,0.8),0_10px_28px_-8px_rgba(0,0,0,0.45)]"
+          style={{
+            background:
+              "linear-gradient(145deg, rgba(232,201,122,0.82) 0%, rgba(168,128,42,0.45) 50%, rgba(232,201,122,0.82) 100%)",
+          }}
         >
-          {/* Decorative line */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: 0.9, duration: 0.8 }}
-            className="w-32 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent mx-auto mb-8"
-          />
-
-          {/* Logos */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.4, duration: 0.6 }}
-            className="flex justify-center items-center gap-3 md:gap-6 mb-10"
+          <div
+            className="relative rounded-[20px] overflow-hidden px-6 pt-8 pb-8 sm:px-9 sm:pt-9 sm:pb-9 text-center"
+            style={{
+              background:
+                "linear-gradient(170deg, #fffdf9 0%, #f7f1e4 58%, #ede3ce 100%)",
+            }}
           >
-            <div className="relative w-[60px] h-[60px] md:w-[100px] md:h-[100px] flex items-center justify-center">
-              <div className="absolute -inset-2 bg-white/10 rounded-full blur-lg" />
-              <Image
-                src={assetUrl("/logo-doan.png")}
-                alt="Logo Đoàn"
-                width={100}
-                height={100}
-                unoptimized
-                className="relative object-contain drop-shadow-lg"
-              />
-            </div>
-            <div className="relative w-[60px] h-[60px] md:w-[100px] md:h-[100px]">
-              <div className="absolute -inset-2 bg-white/10 rounded-full blur-lg" />
-              <Image
-                src={assetUrl("/logo-hoi.png")}
-                alt="Logo Hội"
-                width={100}
-                height={100}
-                unoptimized
-                className="relative rounded-full shadow-lg w-full h-full object-cover"
-              />
-            </div>
-            <div className="relative w-[60px] h-[60px] md:w-[100px] md:h-[100px]">
-              <div className="absolute -inset-2 bg-white/10 rounded-full blur-lg" />
-              <Image
-                src={assetUrl("/logo-ctut.png")}
-                alt="CTUT Logo"
-                width={100}
-                height={100}
-                unoptimized
-                className="relative rounded-full shadow-lg w-full h-full object-cover"
-              />
-            </div>
-            <div className="relative w-[60px] h-[60px] md:w-[100px] md:h-[100px]">
-              <div className="absolute -inset-2 bg-white/10 rounded-full blur-lg" />
-              <Image
-                src={assetUrl("/logo-bookclub.png")}
-                alt="BookClub Logo"
-                width={100}
-                height={100}
-                unoptimized
-                className="relative rounded-full shadow-lg w-full h-full object-cover"
-              />
-            </div>
-          </motion.div>
+            {/* Archival fine paper grain */}
+            <div className="absolute inset-0 paper-grain" aria-hidden="true" />
 
-          {/* Title */}
-          <div className="flex items-center justify-center gap-4 mb-4">
-            <div className="w-10 h-px bg-gradient-to-r from-transparent to-white/40" />
-            <p className="text-white/80 text-xs tracking-[0.3em] uppercase font-medium">
-              Trân trọng kính mời
-            </p>
-            <div className="w-10 h-px bg-gradient-to-l from-transparent to-white/40" />
-          </div>
+            {/* Top decorative envelope flap crease & gold stitching */}
+            <svg
+              viewBox="0 0 490 92"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+              className="absolute inset-x-0 top-0 w-full h-[76px] sm:h-[88px] pointer-events-none"
+            >
+              <polygon points="0,0 490,0 245,84" fill="#f3ebd9" opacity="0.72" />
+              <polyline points="0,0 245,84 490,0" fill="none" stroke="#d4af37" strokeWidth="1.6" opacity="0.7" />
+              <polyline points="16,0 245,76 474,0" fill="none" stroke="#e8c97a" strokeWidth="0.9" strokeDasharray="4 4" opacity="0.75" />
+            </svg>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.8 }}
-            className="mb-6 flex justify-center relative"
-          >
-            {/* Glow for text image */}
-            <div className="absolute -inset-4 bg-white/5 blur-xl rounded-full" />
-            <Image
-              src={assetUrl("/events/sinhnhat8/text.png")}
-              alt={eventConfig.title}
-              width={400}
-              height={100}
-              unoptimized
-              className="relative max-w-full h-auto drop-shadow-lg"
-              priority
+            {/* Inner gold border */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-[10px] rounded-[13px] border border-[#d4af37]/38"
             />
-          </motion.div>
+            <CornerFiligree position="tl" className="!text-[#c99a35]/80 !w-9 !h-9 sm:!w-11 sm:!h-11" />
+            <CornerFiligree position="tr" className="!text-[#c99a35]/80 !w-9 !h-9 sm:!w-11 sm:!h-11" />
+            <CornerFiligree position="bl" className="!text-[#c99a35]/80 !w-9 !h-9 sm:!w-11 sm:!h-11" />
+            <CornerFiligree position="br" className="!text-[#c99a35]/80 !w-9 !h-9 sm:!w-11 sm:!h-11" />
 
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.7 }}
-            className="text-lg md:text-xl text-white/90 mb-2"
-          >
-            {eventConfig.fullTitle}
-          </motion.p>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.8 }}
-            className="text-[#8C9EFF] italic text-base mb-10"
-            style={{ fontFamily: "serif" }}
-          >
-            &ldquo;{eventConfig.slogan}&rdquo;
-          </motion.p>
-
-          {/* Decorative line */}
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: 0.9, duration: 0.8 }}
-            className="w-32 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent mx-auto mb-8"
-          />
-
-          {/* Event Info - Compact with collapsible location */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1, duration: 0.8 }}
-            className="space-y-3 mb-10"
-          >
-            {/* Date & Time */}
-            <div className="flex items-center justify-center gap-3 text-white/90">
-              <Calendar className="w-4 h-4 text-[#8C9EFF] flex-shrink-0" />
-              <span className="text-base">
-                {eventConfig.time} — {eventConfig.date}
-              </span>
-            </div>
-
-            {/* Location - Collapsible */}
-            <div>
-              <button
-                type="button"
-                onClick={() => setShowLocation(!showLocation)}
-                className="flex items-center justify-center gap-3 text-white/90 mx-auto hover:text-[#8C9EFF] transition-colors cursor-pointer"
-              >
-                <MapPin className="w-4 h-4 text-[#8C9EFF] flex-shrink-0" />
-                <span className="text-base">Xem địa điểm</span>
-                {showLocation ? (
-                  <ChevronUp className="w-4 h-4 text-[#8C9EFF]" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-[#8C9EFF]" />
-                )}
-              </button>
-
-              <AnimatePresence>
-                {showLocation && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: "auto", opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.3 }}
-                    className="overflow-hidden"
-                  >
-                    <p className="text-white/80 text-sm mt-2 px-4 py-3 bg-white/10 border-l-2 border-[#8C9EFF] rounded-r">
-                      {eventConfig.location}
-                    </p>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Email */}
-            <div className="flex items-center justify-center gap-3 text-white/60">
-              <Mail className="w-4 h-4 text-[#8C9EFF] flex-shrink-0" />
-              <span className="text-sm">{eventConfig.contactEmail}</span>
-            </div>
-          </motion.div>
-
-          {/* Search Form */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.1 }}
-            className="space-y-3 w-full"
-          >
-            <p className="text-white/60 text-xs mb-3">
-              Thành viên CLB tìm thiệp bằng MSSV hoặc STT
-            </p>
-
-            <form onSubmit={handleSearch} className="flex gap-2 w-full">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/40" />
-                <input
-                  type="text"
-                  value={query}
-                  onChange={(e) => {
-                    setQuery(e.target.value);
-                    setSearchError(null);
-                  }}
-                  placeholder="Nhập MSSV hoặc STT..."
-                  className="w-full pl-10 pr-4 py-3 bg-white/10 border-2 border-white/10 focus:border-[#8C9EFF] text-white placeholder-white/40 outline-none transition-colors rounded"
-                />
+            <div className="relative z-10">
+              {/* 4 Official Logos */}
+              <div className="flex justify-center items-center gap-2.5 sm:gap-4 mb-4">
+                <div className="relative w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center">
+                  <Image
+                    src={assetUrl("/logo-doan.png")}
+                    alt="Logo Đoàn"
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className="object-contain drop-shadow"
+                  />
+                </div>
+                <div className="relative w-10 h-10 sm:w-12 sm:h-12">
+                  <Image
+                    src={assetUrl("/logo-hoi.png")}
+                    alt="Logo Hội"
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className="rounded-full shadow ring-1 ring-[#d4af37]/45 bg-white w-full h-full object-cover"
+                  />
+                </div>
+                <div className="relative w-10 h-10 sm:w-12 sm:h-12">
+                  <Image
+                    src={assetUrl("/logo-ctut.png")}
+                    alt="CTUT Logo"
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className="rounded-full shadow ring-1 ring-[#d4af37]/45 bg-white w-full h-full object-cover"
+                  />
+                </div>
+                <div className="relative w-10 h-10 sm:w-12 sm:h-12">
+                  <Image
+                    src={assetUrl("/logo-bookclub.png")}
+                    alt="BookClub Logo"
+                    width={48}
+                    height={48}
+                    unoptimized
+                    className="rounded-full shadow ring-1 ring-[#d4af37]/45 bg-white w-full h-full object-cover"
+                  />
+                </div>
               </div>
-              <button
-                type="submit"
-                disabled={isSearching}
-                className="px-5 py-3 bg-[#3949AB] text-white hover:bg-[#283593] transition-colors disabled:opacity-50 flex-shrink-0 rounded shadow-lg border border-white/10 cursor-pointer"
-              >
-                {isSearching ? <Loader2 className="w-5 h-5 animate-spin" /> : "Tìm"}
-              </button>
-            </form>
 
-            {searchError && (
-              <p className="text-red-300 text-xs drop-shadow-md">{searchError}</p>
-            )}
-          </motion.div>
+              <p className="text-[10px] sm:text-[10.5px] tracking-[0.22em] uppercase text-[#5c5370] font-semibold">
+                {eventConfig.fullTitle}
+              </p>
+
+              <div className="mt-2.5 inline-flex items-center gap-1.5 px-3.5 py-0.5 rounded-full border border-[#d4af37]/50 bg-[#efe6d2]/85">
+                <span className="text-[#8a651b] text-[10px] tracking-[0.22em] uppercase font-bold">
+                  Thiệp Mời Điện Tử
+                </span>
+              </div>
+
+              {/* Royal Indigo Event Emblem Strip */}
+              <div
+                className="mt-4 rounded-2xl px-4 py-4 border border-[#d4af37]/45 shadow-inner relative overflow-hidden"
+                style={{
+                  background:
+                    "linear-gradient(155deg, #3e377d 0%, #2f2863 60%, #241e50 100%)",
+                }}
+              >
+                <div className="absolute inset-0 paper-grain-dark" aria-hidden="true" />
+                <div className="relative z-10 flex flex-col items-center">
+                  <Image
+                    src={assetUrl("/events/sinhnhat8/text.png")}
+                    alt={eventConfig.title}
+                    width={300}
+                    height={75}
+                    unoptimized
+                    priority
+                    className="max-w-[240px] sm:max-w-[270px] w-full h-auto drop-shadow"
+                  />
+                  <p
+                    className="mt-1 text-[#e8c97a] italic text-xs sm:text-sm"
+                    style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                  >
+                    &ldquo;{eventConfig.slogan}&rdquo;
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-white/85">
+                    <span className="inline-flex items-center gap-1">
+                      <Calendar className="w-3.5 h-3.5 text-[#e8c97a]" />
+                      {eventConfig.time} — {eventConfig.date}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowLocation(!showLocation)}
+                      className="inline-flex items-center gap-1 text-[#e8c97a] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <MapPin className="w-3.5 h-3.5" />
+                      <span>Địa điểm</span>
+                      {showLocation ? (
+                        <ChevronUp className="w-3 h-3" />
+                      ) : (
+                        <ChevronDown className="w-3 h-3" />
+                      )}
+                    </button>
+                  </div>
+
+                  <AnimatePresence>
+                    {showLocation && (
+                      <motion.p
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.25 }}
+                        className="overflow-hidden text-[11px] text-white/80 mt-2 px-3 py-1.5 rounded bg-white/10 border-l-2 border-[#e8c97a]"
+                      >
+                        {eventConfig.location}
+                      </motion.p>
+                    )}
+                  </AnimatePresence>
+                </div>
+              </div>
+
+              <GoldDivider className="my-5 opacity-75" />
+
+              {/* Addressee Label Lookup Form */}
+              <div className="text-left">
+                <p
+                  className="text-center text-base sm:text-lg font-medium italic text-[#2f2863]"
+                  style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
+                >
+                  Kính gửi thành viên CLB...
+                </p>
+                <p className="text-center text-[11.5px] text-[#6a617a] mt-0.5 mb-3.5">
+                  Nhập MSSV hoặc STT để nhận phong bì thiệp mời cá nhân hóa
+                </p>
+
+                <form onSubmit={handleSearch} className="space-y-3">
+                  <div className="relative">
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8c7848]" />
+                    <input
+                      type="text"
+                      value={query}
+                      onChange={(e) => {
+                        setQuery(e.target.value);
+                        setSearchError(null);
+                      }}
+                      placeholder="Nhập MSSV hoặc STT của bạn..."
+                      aria-label="Nhập MSSV hoặc STT của bạn"
+                      className="w-full pl-10 pr-4 py-3 bg-[#fffdf9] border-0 border-b-2 border-[#c9a959] focus:border-[#3949AB] text-[#1f1a3d] placeholder-[#9a92a5] outline-none transition-colors rounded-t-lg shadow-xs text-sm font-medium"
+                    />
+                  </div>
+
+                  {searchError && (
+                    <p
+                      role="alert"
+                      className="text-center text-xs text-[#9b2226] bg-[#fdeceb] border border-[#f5c2bf] rounded-lg px-3 py-2"
+                    >
+                      {searchError}
+                    </p>
+                  )}
+
+                  {/* Wax-seal Stamp Submit Button */}
+                  <button
+                    type="submit"
+                    disabled={isSearching}
+                    className="w-full mt-1 py-2.5 px-5 rounded-full flex items-center justify-center gap-3 text-white font-semibold text-xs sm:text-sm tracking-[0.1em] uppercase shadow-[0_10px_22px_-8px_rgba(79,13,25,0.65)] transition-all hover:-translate-y-0.5 disabled:opacity-65 cursor-pointer"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, #912437 0%, #6d1526 55%, #4a0c18 100%)",
+                      border: "1px solid rgba(232,201,122,0.58)",
+                    }}
+                  >
+                    {isSearching ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin text-[#f5de9a]" />
+                        <span>Đang tìm thiệp mời...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span className="-my-1.5 -ml-1 inline-flex shrink-0">
+                          <WaxSeal size="sm" className="!w-8 !h-8" />
+                        </span>
+                        <span>Nhận thiệp mời của tôi</span>
+                      </>
+                    )}
+                  </button>
+                </form>
+              </div>
+
+              <div className="mt-5 pt-3 border-t border-dashed border-[#d4af37]/38 flex items-center justify-center gap-1.5 text-[11px] text-[#7a7188]">
+                <Mail className="w-3.5 h-3.5 text-[#a4812f]" />
+                <span>{eventConfig.contactEmail}</span>
+              </div>
+            </div>
+          </div>
         </motion.div>
       </section>
 

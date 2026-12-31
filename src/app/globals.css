@@ -7,6 +7,8 @@
   --primary-light: #5C6BC0;
   --primary-dark: #283593;
   --accent: #1A237E;
+  --gold: #d4af37;
+  --gold-soft: #e8c97a;
 }
 
 @theme inline {
@@ -94,4 +96,69 @@ body {
 
 .animate-fadeInUp {
   animation: fadeInUp 0.8s ease-out forwards;
+}
+
+/* Tactile fine archival paper grain (lightweight inline SVG noise, zero extra download) */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.048;
+  pointer-events: none;
+}
+
+.paper-grain-dark {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  opacity: 0.065;
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+/* 3D Envelope helpers */
+.envelope-perspective {
+  perspective: 1400px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* 3D embossed metallic wax seal */
+.wax-seal-btn {
+  filter: drop-shadow(0 8px 14px rgba(34, 6, 12, 0.42)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+}
+
+.wax-seal-btn:hover {
+  transform: translateY(-2px) scale(1.06);
+  filter: drop-shadow(0 12px 18px rgba(34, 6, 12, 0.5)) drop-shadow(0 0 14px rgba(232, 201, 122, 0.45));
+}
+
+/* Subtle metallic champagne-gold shimmer for recipient name */
+@keyframes goldShimmer {
+  0% {
+    background-position: 180% 0;
+  }
+  50% {
+    background-position: -80% 0;
+  }
+  100% {
+    background-position: -80% 0;
+  }
+}
+
+.gold-shimmer-text {
+  background-image: linear-gradient(
+    110deg,
+    #ffffff 24%,
+    #f5e1a4 44%,
+    #d4af37 50%,
+    #f5e1a4 56%,
+    #ffffff 76%
+  );
+  background-size: 240% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: goldShimmer 6.5s ease-in-out infinite;
 }
