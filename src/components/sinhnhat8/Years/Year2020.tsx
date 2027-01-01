@@ -13,16 +13,16 @@ export default function Year2020({ data, onOpenLightbox }: YearComponentProps) {
       <div className="max-w-5xl mx-auto">
         <ScrollReveal>
           <div className="text-center mb-12">
-            <Icon className="w-10 h-10 text-[#3949AB] mx-auto mb-4" />
+            <Icon className="w-10 h-10 text-[#1b4ca1] mx-auto mb-4" />
             <div className="flex items-baseline gap-3 justify-center mb-2">
-              <p className="text-[#3949AB] text-5xl font-light">{data.year}</p>
+              <p className="text-[#102f63] text-5xl font-light">{data.year}</p>
               <span className="text-gray-300">—</span>
               <h3 className="text-2xl text-gray-800 font-light" style={{ fontFamily: "serif" }}>
                 {data.title}
               </h3>
             </div>
-            <p className="text-[#3949AB]/60 text-sm mb-4">{data.subtitle}</p>
-            <div className="w-16 h-0.5 bg-[#3949AB]/30 mx-auto mb-6" />
+            <p className="text-[#2563eb]/75 text-sm mb-4">{data.subtitle}</p>
+            <div className="w-16 h-0.5 bg-[#d4af37]/70 mx-auto mb-6" />
             <p className="text-gray-600 leading-relaxed max-w-2xl mx-auto">{data.description}</p>
           </div>
         </ScrollReveal>

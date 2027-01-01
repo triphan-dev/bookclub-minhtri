@@ -47,15 +47,15 @@ export default function TimelineImage({
     >
       {/* Loading skeleton */}
       {!isLoaded && !hasError && (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#3949AB]/10 to-[#3949AB]/5 animate-pulse" />
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1b4ca1]/10 to-[#2563eb]/5 animate-pulse" />
       )}
 
       {/* Error fallback / Placeholder */}
       {hasError ? (
-        <div className="absolute inset-0 bg-gradient-to-br from-[#3949AB]/10 to-[#3949AB]/5 flex items-center justify-center">
+        <div className="absolute inset-0 bg-gradient-to-br from-[#1b4ca1]/10 to-[#2563eb]/5 flex items-center justify-center">
           <div className="text-center p-4">
-            <BookOpen className="w-8 h-8 text-[#3949AB]/30 mx-auto mb-2" />
-            <p className="text-xs text-[#3949AB]/40">{alt}</p>
+            <BookOpen className="w-8 h-8 text-[#1b4ca1]/35 mx-auto mb-2" />
+            <p className="text-xs text-[#1b4ca1]/50">{alt}</p>
           </div>
         </div>
       ) : (
@@ -65,6 +65,7 @@ export default function TimelineImage({
             alt={alt}
             fill
             unoptimized
+            loading="lazy"
             className={`object-cover transition-all duration-500 ${
               isLoaded ? "opacity-100" : "opacity-0"
             } group-hover:scale-105`}
@@ -77,7 +78,7 @@ export default function TimelineImage({
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300 flex items-center justify-center">
             <div className="w-10 h-10 bg-white/90 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg">
               <svg
-                className="w-5 h-5 text-[#3949AB]"
+                className="w-5 h-5 text-[#1b4ca1]"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"

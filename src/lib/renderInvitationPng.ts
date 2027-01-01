@@ -54,7 +54,7 @@ function drawPaperGrain(
     const x = (s1 - Math.floor(s1)) * width;
     const y = (s2 - Math.floor(s2)) * height;
     const a = (s3 - Math.floor(s3)) * 0.032 + 0.008;
-    ctx.fillStyle = i % 2 === 0 ? `rgba(255,248,224,${a})` : `rgba(12,10,30,${a})`;
+    ctx.fillStyle = i % 2 === 0 ? `rgba(255,248,224,${a})` : `rgba(9,26,52,${a})`;
     ctx.fillRect(x, y, 2, 2);
   }
   ctx.restore();
@@ -243,11 +243,11 @@ export async function downloadInvitationPng(
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Trình duyệt không hỗ trợ xuất ảnh PNG.");
 
-  // Royal indigo archival paper background matching standing card
+  // Royal blue archival paper background matching standing card
   const bg = ctx.createLinearGradient(0, 0, width * 0.25, height);
-  bg.addColorStop(0, "#3e377d");
-  bg.addColorStop(0.52, "#312a66");
-  bg.addColorStop(1, "#241e50");
+  bg.addColorStop(0, "#1b4ca1");
+  bg.addColorStop(0.52, "#143b7d");
+  bg.addColorStop(1, "#102f63");
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, width, height);
 
@@ -309,7 +309,7 @@ export async function downloadInvitationPng(
   // Gilded badge pill "THIỆP MỜI"
   const badgeW = 240;
   const badgeH = 44;
-  ctx.fillStyle = "rgba(30,24,68,0.68)";
+  ctx.fillStyle = "rgba(9,26,52,0.68)";
   ctx.strokeStyle = "rgba(212,175,55,0.68)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -424,7 +424,7 @@ export async function downloadInvitationPng(
   const boxW = 880;
   const boxH = 196;
   const boxX = (width - boxW) / 2;
-  ctx.fillStyle = "rgba(26,20,58,0.62)";
+  ctx.fillStyle = "rgba(9,26,52,0.68)";
   ctx.strokeStyle = "rgba(212,175,55,0.48)";
   ctx.lineWidth = 2;
   ctx.beginPath();

@@ -265,7 +265,7 @@ export default function ImageLightbox({
               key={currentImage.year}
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="px-5 py-2 bg-[#3949AB] rounded-full shadow-lg"
+              className="px-5 py-2 bg-[#1b4ca1] border border-[#d4af37]/50 rounded-full shadow-lg"
             >
               <span className="text-white text-sm font-semibold">Năm {currentImage.year}</span>
             </motion.div>

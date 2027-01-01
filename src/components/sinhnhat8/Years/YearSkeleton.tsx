@@ -8,9 +8,9 @@ interface YearSkeletonProps {
 
 export default function YearSkeleton({ variant = "grid" }: YearSkeletonProps) {
   const bgClass = variant === "dark" 
-    ? "bg-[#1a1a2e]" 
+    ? "bg-[#091a34]" 
     : variant === "hero" 
-    ? "bg-gradient-to-b from-[#3949AB]/5 to-white" 
+    ? "bg-gradient-to-b from-[#0d2549]/8 to-white" 
     : "bg-gray-50";
 
   return (

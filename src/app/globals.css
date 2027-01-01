@@ -2,11 +2,11 @@
 
 :root {
   --background: #FAFAFA;
-  --foreground: #1a1a2e;
-  --primary: #3949AB; /* CTUT Blue */
-  --primary-light: #5C6BC0;
-  --primary-dark: #283593;
-  --accent: #1A237E;
+  --foreground: #091a34;
+  --primary: #2563eb; /* Royal Blue */
+  --primary-light: #60a5fa;
+  --primary-dark: #102f63;
+  --accent: #0d2549;
   --gold: #d4af37;
   --gold-soft: #e8c97a;
 }
@@ -37,7 +37,7 @@ body {
 
 /* Selection color */
 ::selection {
-  background: rgba(57, 73, 171, 0.2);
+  background: rgba(37, 99, 235, 0.2);
   color: var(--primary-dark);
 }
 
@@ -51,12 +51,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(57, 73, 171, 0.3);
+  background: rgba(37, 99, 235, 0.3);
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(57, 73, 171, 0.5);
+  background: rgba(37, 99, 235, 0.5);
 }
 
 /* Focus styles */

@@ -46,7 +46,7 @@ export default function VenueLocation() {
             onClick={() => setViewMode("image")}
             className={`flex-1 flex items-center justify-center gap-1.5 md:gap-2 py-2 md:py-2.5 px-3 md:px-4 rounded-md md:rounded-lg text-xs md:text-sm font-medium transition-all duration-300 ${
               viewMode === "image"
-                ? "bg-white text-[#3949AB] shadow-md"
+                ? "bg-white text-[#102f63] shadow-md"
                 : "text-gray-500 hover:text-gray-700"
             }`}
           >
@@ -57,7 +57,7 @@ export default function VenueLocation() {
             onClick={() => setViewMode("map")}
             className={`flex-1 flex items-center justify-center gap-1.5 md:gap-2 py-2 md:py-2.5 px-3 md:px-4 rounded-md md:rounded-lg text-xs md:text-sm font-medium transition-all duration-300 ${
               viewMode === "map"
-                ? "bg-white text-[#3949AB] shadow-md"
+                ? "bg-white text-[#102f63] shadow-md"
                 : "text-gray-500 hover:text-gray-700"
             }`}
           >
@@ -116,7 +116,7 @@ export default function VenueLocation() {
         {/* Location info */}
         <div className="p-3 md:p-5">
           <div className="flex items-start gap-3 md:gap-4">
-            <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-gradient-to-br from-[#3949AB] to-[#5C6BC0] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-gradient-to-br from-[#102f63] to-[#2563eb] flex items-center justify-center flex-shrink-0">
               <Map className="w-5 h-5 md:w-6 md:h-6 text-white" />
             </div>
             <div className="flex-1 min-w-0">
@@ -132,7 +132,7 @@ export default function VenueLocation() {
             href={MAPS_DIRECTIONS_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-3 md:mt-4 w-full flex items-center justify-center gap-2 py-2.5 md:py-3 px-4 bg-gradient-to-r from-[#3949AB] to-[#5C6BC0] text-white rounded-lg md:rounded-xl font-medium text-xs md:text-sm hover:opacity-90 transition-opacity"
+            className="mt-3 md:mt-4 w-full flex items-center justify-center gap-2 py-2.5 md:py-3 px-4 bg-gradient-to-r from-[#102f63] to-[#2563eb] text-white rounded-lg md:rounded-xl font-medium text-xs md:text-sm hover:opacity-90 transition-opacity"
           >
             <ExternalLink className="w-3.5 h-3.5 md:w-4 md:h-4" />
             Chỉ đường trên Google Maps
@@ -143,8 +143,8 @@ export default function VenueLocation() {
       {/* Contact card */}
       <div className="bg-white rounded-xl md:rounded-2xl shadow-lg overflow-hidden border border-gray-100 p-3 md:p-5">
         <div className="flex items-center gap-3 md:gap-4">
-          <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-gradient-to-br from-[#3949AB]/10 to-[#5C6BC0]/10 flex items-center justify-center flex-shrink-0">
-            <svg className="w-5 h-5 md:w-6 md:h-6 text-[#3949AB]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="w-10 h-10 md:w-12 md:h-12 rounded-lg md:rounded-xl bg-gradient-to-br from-[#102f63]/10 to-[#2563eb]/10 flex items-center justify-center flex-shrink-0">
+            <svg className="w-5 h-5 md:w-6 md:h-6 text-[#1b4ca1]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
             </svg>
           </div>

@@ -12,12 +12,10 @@ import { downloadInvitationPng } from "@/lib/renderInvitationPng";
 import { AnimatePresence, motion, useInView } from "framer-motion";
 import {
   ArrowLeft,
-  Calendar,
   Check,
   ChevronDown,
   Download,
   Loader2,
-  MapPin,
   Share2,
   Volume2,
   VolumeX
@@ -174,7 +172,7 @@ function AudioControl({ shouldPlay }: { shouldPlay: boolean }) {
       {isMuted ? (
         <VolumeX className="w-5 h-5 text-gray-400" />
       ) : (
-        <Volume2 className="w-5 h-5 text-[#3949AB]" />
+        <Volume2 className="w-5 h-5 text-[#2563eb]" />
       )}
     </button>
   );
@@ -197,37 +195,38 @@ function UtilityBar({
 }: UtilityBarProps) {
   const pillCls =
     tone === "dark"
-      ? "bg-white/10 hover:bg-white/18 text-white/90 border-[#e8c97a]/30"
-      : "bg-white/85 hover:bg-white text-[#2f2863] border-[#d4af37]/40 shadow-sm";
+      ? "bg-white/10 hover:bg-white/18 text-white/90 border-[#e8c97a]/35"
+      : "bg-white/88 hover:bg-white text-[#102f63] border-[#d4af37]/45 shadow-sm";
 
   return (
     <nav
       aria-label="Công cụ thiệp mời"
-      className="w-full max-w-[560px] mx-auto flex flex-wrap items-center justify-between gap-2"
+      className="w-full max-w-[560px] mx-auto flex flex-nowrap items-center justify-between gap-2"
     >
       <Link
         href="/"
-        className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors ${pillCls}`}
+        aria-label="Quay lại tra cứu thiệp"
+        title="Quay lại tra cứu thiệp"
+        className={`w-9 h-9 inline-flex items-center justify-center rounded-full shrink-0 backdrop-blur-md border transition-colors ${pillCls}`}
       >
-        <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Tra cứu khác</span>
+        <ArrowLeft className="w-4 h-4" />
       </Link>
 
-      <div className="flex items-center gap-2">
+      <div className="flex flex-nowrap items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           type="button"
           onClick={onCopyLink}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors cursor-pointer ${pillCls}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11.5px] sm:text-xs font-medium whitespace-nowrap shrink-0 backdrop-blur-md border transition-colors cursor-pointer ${pillCls}`}
           title="Sao chép link thiệp mời"
         >
           {copiedLink ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
               <span>Đã chép link</span>
             </>
           ) : (
             <>
-              <Share2 className="w-3.5 h-3.5" />
+              <Share2 className="w-3.5 h-3.5 shrink-0" />
               <span>Sao chép link</span>
             </>
           )}
@@ -237,13 +236,13 @@ function UtilityBar({
           type="button"
           onClick={onDownloadPng}
           disabled={downloadingPng}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium backdrop-blur-md border transition-colors cursor-pointer disabled:opacity-60 ${pillCls}`}
+          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11.5px] sm:text-xs font-medium whitespace-nowrap shrink-0 backdrop-blur-md border transition-colors cursor-pointer disabled:opacity-60 ${pillCls}`}
           title="Tải thiệp về dạng ảnh PNG"
         >
           {downloadingPng ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
           ) : (
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 shrink-0" />
           )}
           <span>{downloadingPng ? "Đang tạo..." : "Tải PNG"}</span>
         </button>
@@ -348,7 +347,7 @@ export default function InvitationCard({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, scale: 0.96 }}
             transition={{ duration: 0.48 }}
-            className="min-h-screen flex flex-col items-center justify-between px-4 py-5 sm:py-8 relative overflow-hidden bg-gradient-to-br from-[#eceef7] via-[#f6f4ef] to-[#e4e7f4]"
+            className="min-h-screen flex flex-col items-center justify-between px-4 py-5 sm:py-8 relative overflow-hidden bg-gradient-to-br from-[#e9f1fc] via-[#f6f8fc] to-[#dbe8fb]"
           >
             {/* Subtle paper noise over backdrop */}
             <div className="absolute inset-0 paper-grain" aria-hidden="true" />
@@ -357,12 +356,12 @@ export default function InvitationCard({
             <motion.div
               animate={{ y: [-12, 12, -12], rotate: [0, 6, 0] }}
               transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute top-[14%] left-[8%] w-24 h-24 border border-[#d4af37]/25 rounded-full pointer-events-none"
+              className="hidden sm:block absolute top-[14%] left-[8%] w-24 h-24 border border-[#d4af37]/25 rounded-full pointer-events-none"
             />
             <motion.div
               animate={{ y: [10, -10, 10], scale: [1, 1.08, 1] }}
               transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-              className="absolute bottom-[16%] right-[9%] w-32 h-32 bg-[#3949AB]/8 rounded-full blur-2xl pointer-events-none"
+              className="absolute bottom-[16%] right-[9%] w-32 h-32 bg-[#2563eb]/10 rounded-full blur-2xl pointer-events-none"
             />
 
             {/* Top slim utility bar (never overlaps envelope) */}
@@ -377,7 +376,7 @@ export default function InvitationCard({
             </div>
 
             {/* Centered 3D Envelope Assembly */}
-            <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-[460px] my-auto pt-10 pb-6">
+            <div className="relative z-10 flex flex-col items-center justify-center w-full max-w-[460px] my-auto pt-8 pb-6">
               <div className="w-full envelope-perspective">
                 <div
                   role="button"
@@ -390,20 +389,20 @@ export default function InvitationCard({
                     }
                   }}
                   aria-label="Chạm vào dấu sáp để mở thiệp"
-                  className="relative w-full aspect-[4/3] min-h-[300px] sm:min-h-[345px] cursor-pointer select-none preserve-3d group focus:outline-none"
+                  className="relative w-full min-h-[375px] sm:min-h-[400px] cursor-pointer select-none preserve-3d group focus:outline-none"
                 >
                   {/* Realistic ground shadow beneath envelope */}
                   <div
                     aria-hidden="true"
-                    className="absolute -bottom-5 left-5 right-5 h-10 rounded-full bg-[#1a183b]/25 blur-xl transition-opacity duration-500"
+                    className="absolute -bottom-5 left-5 right-5 h-10 rounded-full bg-[#091a34]/28 blur-xl transition-opacity duration-500"
                   />
 
-                  {/* Layer 1: Envelope back wall & deep royal indigo inner lining */}
+                  {/* Layer 1: Envelope back wall & deep royal blue inner lining */}
                   <div
-                    className="absolute inset-0 rounded-xl overflow-hidden shadow-[0_24px_55px_-16px_rgba(26,24,59,0.38)] border border-[#c9b487]/65"
+                    className="absolute inset-0 rounded-xl overflow-hidden shadow-[0_24px_55px_-16px_rgba(9,26,52,0.42)] border border-[#c9b487]/65"
                     style={{
                       background:
-                        "linear-gradient(160deg, #322a66 0%, #241d4c 60%, #1b153b 100%)",
+                        "linear-gradient(160deg, #143b7d 0%, #0d2549 60%, #091a34 100%)",
                     }}
                   >
                     <div
@@ -433,7 +432,7 @@ export default function InvitationCard({
                     className="absolute inset-x-4 top-3 bottom-3 z-[15] rounded-lg overflow-hidden border border-[#d4af37]/80 shadow-2xl flex flex-col items-center justify-center px-4 text-center"
                     style={{
                       background:
-                        "linear-gradient(165deg, #3e377d 0%, #2f2863 60%, #221c4b 100%)",
+                        "linear-gradient(165deg, #1b4ca1 0%, #143b7d 58%, #102f63 100%)",
                     }}
                   >
                     <div className="absolute inset-2 rounded border border-dashed border-[#e8c97a]/45 pointer-events-none" />
@@ -462,13 +461,13 @@ export default function InvitationCard({
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 z-[20] rounded-xl overflow-hidden pointer-events-none"
-                    style={{ clipPath: "polygon(0 0, 52% 52%, 0 100%)" }}
+                    style={{ clipPath: "polygon(0 0, 52% 46%, 0 100%)" }}
                   >
                     <div
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(125deg, #f9f5ec 0%, #ede4d3 68%, #e2d5be 100%)",
+                          "linear-gradient(125deg, #f9f6ef 0%, #edf0f7 68%, #dfe4ef 100%)",
                       }}
                     />
                     <div className="absolute inset-0 paper-grain" />
@@ -478,13 +477,13 @@ export default function InvitationCard({
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 z-[20] rounded-xl overflow-hidden pointer-events-none"
-                    style={{ clipPath: "polygon(100% 0, 48% 52%, 100% 100%)" }}
+                    style={{ clipPath: "polygon(100% 0, 48% 46%, 100% 100%)" }}
                   >
                     <div
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(235deg, #f9f5ec 0%, #ede4d3 68%, #dfd1b8 100%)",
+                          "linear-gradient(235deg, #f9f6ef 0%, #edf0f7 68%, #dbe2ee 100%)",
                       }}
                     />
                     <div className="absolute inset-0 paper-grain" />
@@ -495,15 +494,15 @@ export default function InvitationCard({
                     aria-hidden="true"
                     className="absolute inset-0 z-[22] rounded-xl overflow-hidden pointer-events-none"
                     style={{
-                      clipPath: "polygon(0 100%, 50% 42%, 100% 100%)",
-                      filter: "drop-shadow(0 -2px 5px rgba(45, 36, 18, 0.12))",
+                      clipPath: "polygon(0 100%, 50% 34%, 100% 100%)",
+                      filter: "drop-shadow(0 -2px 5px rgba(9, 26, 52, 0.12))",
                     }}
                   >
                     <div
                       className="absolute inset-0"
                       style={{
                         background:
-                          "linear-gradient(180deg, #fcfaf4 0%, #f5eee0 55%, #eae0cb 100%)",
+                          "linear-gradient(180deg, #fcfaf5 0%, #f4f1ea 55%, #e8e4da 100%)",
                       }}
                     />
                     <div className="absolute inset-0 paper-grain" />
@@ -516,34 +515,34 @@ export default function InvitationCard({
                     aria-hidden="true"
                     className="absolute inset-0 z-[23] w-full h-full pointer-events-none rounded-xl"
                   >
-                    <line x1="0" y1="300" x2="200" y2="126" stroke="#d4af37" strokeWidth="1" opacity="0.45" />
-                    <line x1="400" y1="300" x2="200" y2="126" stroke="#d4af37" strokeWidth="1" opacity="0.45" />
+                    <line x1="0" y1="300" x2="200" y2="104" stroke="#d4af37" strokeWidth="1" opacity="0.45" />
+                    <line x1="400" y1="300" x2="200" y2="104" stroke="#d4af37" strokeWidth="1" opacity="0.45" />
                   </svg>
 
-                  {/* Recipient Addressee Plate on lower envelope pocket */}
-                  <div className="absolute inset-x-4 bottom-4 sm:bottom-5 z-[26] text-center pointer-events-none">
-                    <div className="inline-block max-w-[92%] px-4 py-2 rounded-lg bg-[#fffdf9]/82 backdrop-blur-[2px] border border-[#d4af37]/38 shadow-sm">
+                  {/* Recipient Addressee Plate on lower envelope pocket — clear space below wax seal */}
+                  <div className="absolute inset-x-3 sm:inset-x-4 bottom-3.5 sm:bottom-5 z-[26] text-center pointer-events-none">
+                    <div className="inline-block max-w-[94%] px-4 py-2.5 rounded-lg bg-[#fffdf9]/90 backdrop-blur-[2px] border border-[#d4af37]/45 shadow-sm">
                       <p className="text-[10px] tracking-[0.22em] uppercase text-[#8b6d28] font-semibold">
                         Kính gửi
                       </p>
                       {salutation && (
-                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#3949AB] leading-tight mt-0.5">
+                        <p className="text-[11px] font-semibold uppercase tracking-wider text-[#1d4ed8] leading-tight mt-0.5">
                           {salutation}
                         </p>
                       )}
                       <p
-                        className="text-lg sm:text-[21px] font-semibold text-[#1f1a3d] leading-snug"
+                        className="text-lg sm:text-[21px] font-semibold text-[#091a34] leading-snug"
                         style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                       >
                         {guestName}
                       </p>
                       {positionLines.length > 0 && (
-                        <p className="text-[10.5px] sm:text-[11px] text-[#4b4560] line-clamp-2 leading-snug mt-0.5">
+                        <p className="text-[10.5px] sm:text-[11px] text-[#334e68] line-clamp-2 leading-snug mt-0.5">
                           {positionLines[0]}
                         </p>
                       )}
                       {studentId && (
-                        <p className="text-[10px] font-mono text-[#6a6380] mt-0.5 tracking-wider">
+                        <p className="text-[10px] font-mono text-[#526987] mt-0.5 tracking-wider">
                           MSSV: {studentId}
                         </p>
                       )}
@@ -568,20 +567,20 @@ export default function InvitationCard({
                       zIndex: flapBehind ? 10 : 30,
                       backfaceVisibility: "visible",
                     }}
-                    className="absolute inset-x-0 top-0 h-[56%] pointer-events-none"
+                    className="absolute inset-x-0 top-0 h-[42%] sm:h-[44%] pointer-events-none"
                   >
                     <div
                       className="absolute inset-0 overflow-hidden"
                       style={{
                         clipPath: "polygon(0 0, 100% 0, 50% 100%)",
-                        filter: "drop-shadow(0 6px 10px rgba(34, 24, 52, 0.18))",
+                        filter: "drop-shadow(0 6px 10px rgba(9, 26, 52, 0.18))",
                       }}
                     >
                       <div
                         className="absolute inset-0"
                         style={{
                           background:
-                            "linear-gradient(180deg, #fffdf9 0%, #f7f1e4 62%, #ebe0ca 100%)",
+                            "linear-gradient(180deg, #fffdf9 0%, #f6f4ee 62%, #eae7de 100%)",
                         }}
                       />
                       <div className="absolute inset-0 paper-grain" />
@@ -612,7 +611,7 @@ export default function InvitationCard({
                     </svg>
                   </motion.div>
 
-                  {/* Layer 6: 3D Metallic Wax Seal centered at flap apex */}
+                  {/* Layer 6: 3D Metallic Wax Seal centered at flap apex — safely above recipient plate */}
                   <motion.div
                     initial={false}
                     animate={
@@ -625,10 +624,10 @@ export default function InvitationCard({
                         ? { duration: 0.3, ease: "easeOut" }
                         : { duration: 2.8, repeat: Infinity, ease: "easeInOut" }
                     }
-                    className="absolute left-1/2 top-[53%] -translate-x-1/2 -translate-y-1/2 z-[40]"
+                    className="absolute left-1/2 top-[40%] sm:top-[42%] -translate-x-1/2 -translate-y-1/2 z-[40]"
                   >
                     <div className="wax-seal-btn rounded-full">
-                      <WaxSeal size="md" />
+                      <WaxSeal size="md" className="!w-[64px] !h-[64px] sm:!w-[78px] sm:!h-[78px]" />
                     </div>
                   </motion.div>
                 </div>
@@ -646,13 +645,13 @@ export default function InvitationCard({
                     ? { duration: 0.2 }
                     : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }
                 }
-                className="mt-10 text-xs sm:text-sm tracking-[0.16em] uppercase font-medium text-[#3949AB] text-center"
+                className="mt-10 text-xs sm:text-sm tracking-[0.16em] uppercase font-medium text-[#1b4ca1] text-center"
               >
                 Chạm vào dấu sáp để mở thiệp
               </motion.p>
             </div>
 
-            <p className="relative z-10 text-[11px] text-[#6d6a85] tracking-wider">
+            <p className="relative z-10 text-[11px] text-[#526987] tracking-wider">
               {eventConfig.fullTitle}
             </p>
           </motion.div>
@@ -670,10 +669,10 @@ export default function InvitationCard({
             {/* Audio Control */}
             <AudioControl shouldPlay={playAudio} />
 
-            {/* Hero Section — Cosmic indigo-violet backdrop with standing physical card */}
-            <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-6 pb-12 relative overflow-hidden bg-[#2d265e]">
-              {/* Deep cosmic indigo gradient */}
-              <div className="absolute inset-0 bg-gradient-to-b from-[#3f4488] via-[#2e2761] to-[#1e1844]" />
+            {/* Hero Section — Royal deep blue backdrop with standing physical card */}
+            <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 pt-6 pb-12 relative overflow-hidden bg-[#091a34]">
+              {/* Deep royal blue gradient */}
+              <div className="absolute inset-0 bg-gradient-to-b from-[#133873] via-[#0d2549] to-[#091a34]" />
 
               {/* Decorative pattern overlay */}
               <div
@@ -688,12 +687,12 @@ export default function InvitationCard({
               <motion.div
                 animate={{ y: [-20, 20, -20], x: [-6, 6, -6] }}
                 transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute top-20 left-[6%] w-40 h-40 border border-[#e8c97a]/15 rounded-full pointer-events-none"
+                className="hidden sm:block absolute top-20 left-[6%] w-40 h-40 border border-[#e8c97a]/15 rounded-full pointer-events-none"
               />
               <motion.div
                 animate={{ y: [18, -18, 18], rotate: [0, 360] }}
                 transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
-                className="absolute top-36 right-[8%] w-28 h-28 border border-white/12 rounded-full pointer-events-none"
+                className="hidden sm:block absolute top-36 right-[8%] w-28 h-28 border border-white/12 rounded-full pointer-events-none"
               />
               <motion.div
                 animate={{ y: [-14, 14, -14], scale: [1, 1.08, 1] }}
@@ -703,7 +702,7 @@ export default function InvitationCard({
               <motion.div
                 animate={{ rotate: [0, 360], scale: [1, 1.2, 1] }}
                 transition={{ duration: 22, repeat: Infinity, ease: "linear" }}
-                className="absolute top-24 left-[22%] pointer-events-none"
+                className="hidden sm:block absolute top-24 left-[22%] pointer-events-none"
               >
                 <svg className="w-5 h-5 text-[#e8c97a]/25 fill-current" viewBox="0 0 24 24">
                   <path d="M12 0L14.5 9.5L24 12L14.5 14.5L12 24L9.5 14.5L0 12L9.5 9.5L12 0Z" />
@@ -735,17 +734,17 @@ export default function InvitationCard({
                 initial={{ opacity: 0, y: 28, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-                className="relative z-10 w-full max-w-[560px] rounded-[26px] p-[6px] shadow-[0_36px_80px_-20px_rgba(8,6,28,0.82),0_12px_30px_-8px_rgba(0,0,0,0.45)]"
+                className="relative z-10 w-full max-w-[560px] rounded-[26px] p-[6px] shadow-[0_36px_80px_-20px_rgba(4,12,26,0.86),0_12px_30px_-8px_rgba(0,0,0,0.45)]"
                 style={{
                   background:
-                    "linear-gradient(145deg, rgba(232,201,122,0.75) 0%, rgba(168,128,42,0.4) 50%, rgba(232,201,122,0.72) 100%)",
+                    "linear-gradient(145deg, rgba(232,201,122,0.78) 0%, rgba(168,128,42,0.42) 50%, rgba(232,201,122,0.74) 100%)",
                 }}
               >
                 <div
                   className="relative rounded-[21px] overflow-hidden px-5 py-9 sm:px-10 sm:py-11 text-center"
                   style={{
                     background:
-                      "linear-gradient(168deg, #3e377d 0%, #312a66 52%, #241e50 100%)",
+                      "linear-gradient(168deg, #1b4ca1 0%, #143b7d 52%, #102f63 100%)",
                   }}
                 >
                   {/* Tactile archival paper grain */}
@@ -828,7 +827,7 @@ export default function InvitationCard({
                     </p>
 
                     {/* Gilded badge pill */}
-                    <div className="mt-3 inline-flex items-center gap-2 px-4 py-1 rounded-full border border-[#d4af37]/55 bg-[#1e1844]/60">
+                    <div className="mt-3 inline-flex items-center gap-2 px-4 py-1 rounded-full border border-[#d4af37]/55 bg-[#091a34]/68">
                       <span className="w-1 h-1 rounded-full bg-[#e8c97a]" />
                       <span className="text-[#e8c97a] text-[10px] sm:text-[11px] tracking-[0.24em] uppercase font-semibold">
                         Thiệp Mời
@@ -836,12 +835,12 @@ export default function InvitationCard({
                       <span className="w-1 h-1 rounded-full bg-[#e8c97a]" />
                     </div>
 
-                    {/* Title image with soft cloud glow */}
+                    {/* Title image with soft sky-blue glow */}
                     <div className="relative flex justify-center items-center my-2">
                       <motion.div
                         animate={{ opacity: [0.32, 0.52, 0.32], scale: [1, 1.04, 1] }}
                         transition={{ duration: 4.5, repeat: Infinity, ease: "easeInOut" }}
-                        className="absolute -inset-6 bg-gradient-to-r from-pink-400/20 via-purple-400/28 to-indigo-400/24 blur-2xl rounded-full"
+                        className="absolute -inset-6 bg-gradient-to-r from-sky-400/20 via-blue-400/26 to-[#60a5fa]/22 blur-2xl rounded-full"
                       />
                       <Image
                         src={assetUrl("/events/sinhnhat8/text.png")}
@@ -895,28 +894,13 @@ export default function InvitationCard({
                     )}
 
                     {studentId && (
-                      <p className="mt-3 inline-block px-3.5 py-1 rounded-full border border-[#e8c97a]/35 bg-[#1b153c]/70 text-[#e8c97a] text-xs font-mono tracking-widest">
+                      <p className="mt-3 inline-block px-3.5 py-1 rounded-full border border-[#e8c97a]/35 bg-[#091a34]/68 text-[#e8c97a] text-xs font-mono tracking-widest">
                         MSSV: {studentId}
                       </p>
                     )}
 
-                    {/* Compact Gilded Event Summary Strip */}
-                    <div className="mt-6 rounded-2xl border border-[#d4af37]/38 bg-[#1e1844]/58 px-4 py-3.5 text-left space-y-2">
-                      <div className="flex items-center gap-2.5 text-xs sm:text-[13px] text-white/90">
-                        <Calendar className="w-4 h-4 text-[#e8c97a] shrink-0" />
-                        <span className="font-medium">
-                          {eventConfig.time} — {eventConfig.date}
-                        </span>
-                      </div>
-                      <div className="h-px bg-[#e8c97a]/18" />
-                      <div className="flex items-start gap-2.5 text-xs sm:text-[13px] text-white/85">
-                        <MapPin className="w-4 h-4 text-[#e8c97a] shrink-0 mt-0.5" />
-                        <span className="leading-snug">{eventConfig.location}</span>
-                      </div>
-                    </div>
-
                     {/* Small embossed wax seal signature at card foot */}
-                    <div className="mt-6 flex flex-col items-center justify-center gap-1">
+                    <div className="mt-7 flex flex-col items-center justify-center gap-1">
                       <WaxSeal size="sm" className="drop-shadow-lg" />
                       <p className="text-[10px] font-mono text-white/45 tracking-wider">
                         bookclub.io.vn{BASE_PATH}/{slug}
@@ -948,10 +932,10 @@ export default function InvitationCard({
               <div className="max-w-3xl mx-auto">
                 <ScrollReveal>
                   <div className="text-center mb-8 md:mb-12">
-                    <p className="text-[#3949AB] text-xs tracking-[0.3em] uppercase mb-4 font-medium">
+                    <p className="text-[#1b4ca1] text-xs tracking-[0.3em] uppercase mb-4 font-medium">
                       Chi tiết sự kiện
                     </p>
-                    <div className="w-16 h-0.5 bg-[#3949AB]/30 mx-auto" />
+                    <div className="w-16 h-0.5 bg-[#2563eb]/35 mx-auto" />
                   </div>
                 </ScrollReveal>
 
@@ -972,10 +956,10 @@ export default function InvitationCard({
             </section>
 
             {/* Quote Section */}
-            <section className="py-20 px-6 bg-[#3949AB]/5">
+            <section className="py-20 px-6 bg-[#2563eb]/5">
               <ScrollReveal>
                 <div className="max-w-2xl mx-auto text-center">
-                  <p className="text-3xl md:text-4xl text-[#3949AB]/80 italic font-light" style={{ fontFamily: "serif" }}>
+                  <p className="text-3xl md:text-4xl text-[#102f63] italic font-light" style={{ fontFamily: "serif" }}>
                     &ldquo;{eventConfig.slogan}&rdquo;
                   </p>
                 </div>
@@ -983,7 +967,7 @@ export default function InvitationCard({
             </section>
 
             {/* 8 Years Timeline Section */}
-            <section className="py-24 px-6 relative overflow-hidden bg-gradient-to-b from-[#3949AB] via-[#3949AB]/90 to-[#5C6BC0]">
+            <section className="py-24 px-6 relative overflow-hidden bg-gradient-to-b from-[#0d2549] via-[#102f63] to-[#1b4ca1]">
               <div
                 className="absolute inset-0 opacity-10"
                 style={{
@@ -1029,8 +1013,8 @@ export default function InvitationCard({
                     <h3 className="text-white font-light mb-4 whitespace-nowrap" style={{ fontFamily: "serif", fontSize: "clamp(1.5rem, 5vw, 3rem)" }}>
                       Kể từ ngày thành lập
                     </h3>
-                    <p className="text-white/70 text-lg max-w-md mx-auto mb-8">
-                      2018 - 2026
+                    <p className="text-white/75 text-lg max-w-md mx-auto mb-8">
+                      2018 – 2026
                     </p>
 
                     <AnimatePresence mode="wait">
@@ -1042,9 +1026,9 @@ export default function InvitationCard({
                           exit={{ opacity: 0, scale: 0.5, rotate: 10 }}
                           transition={{ duration: 0.5, type: "spring" }}
                           onClick={() => setIsTimelineActive(true)}
-                          whileHover={{ scale: 1.02, boxShadow: "0 0 60px -15px rgba(100, 149, 237, 0.6)" }}
+                          whileHover={{ scale: 1.02, boxShadow: "0 0 60px -15px rgba(96, 165, 250, 0.6)" }}
                           whileTap={{ scale: 0.98 }}
-                          className="group relative w-full max-w-md aspect-square mx-auto rounded-[2.5rem] shadow-2xl flex flex-col items-center justify-center border border-white/20 overflow-hidden bg-[#0a0a2a] cursor-pointer"
+                          className="group relative w-full max-w-md aspect-square mx-auto rounded-[2.5rem] shadow-2xl flex flex-col items-center justify-center border border-[#d4af37]/30 overflow-hidden bg-[#091a34] cursor-pointer"
                         >
                           <div className="absolute inset-0">
                             <Image
@@ -1054,7 +1038,7 @@ export default function InvitationCard({
                               unoptimized
                               className="object-cover opacity-70 group-hover:scale-110 transition-transform duration-[1.5s]"
                             />
-                            <div className="absolute inset-0 bg-gradient-to-br from-[#3949AB]/50 to-transparent mix-blend-overlay" />
+                            <div className="absolute inset-0 bg-gradient-to-br from-[#2563eb]/50 to-transparent mix-blend-overlay" />
                           </div>
 
                           {COSMIC_STARS.map((star, i) => (

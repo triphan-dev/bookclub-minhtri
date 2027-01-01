@@ -25,7 +25,7 @@ export default function Year2024({ data, onOpenLightbox }: YearComponentProps) {
   ];
 
   return (
-    <section className="py-24 px-6 bg-[#1a1a2e] text-white overflow-hidden">
+    <section className="py-24 px-6 bg-[#091a34] text-white overflow-hidden">
       <div className="max-w-6xl mx-auto">
         <ScrollReveal>
           <div className="text-center mb-16">

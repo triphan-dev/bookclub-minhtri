@@ -13,12 +13,12 @@ export default function Year2023({ data, onOpenLightbox }: YearComponentProps) {
       <div className="max-w-5xl mx-auto px-6">
         <ScrollReveal>
           <div className="text-center mb-12">
-            <Icon className="w-10 h-10 text-[#3949AB] mx-auto mb-3" />
-            <p className="text-[#3949AB] text-4xl font-light mb-1">{data.year}</p>
+            <Icon className="w-10 h-10 text-[#1b4ca1] mx-auto mb-3" />
+            <p className="text-[#102f63] text-4xl font-light mb-1">{data.year}</p>
             <h3 className="text-2xl text-gray-800 font-light" style={{ fontFamily: "serif" }}>
               {data.title}
             </h3>
-            <p className="text-[#3949AB]/60 text-sm mb-4">{data.subtitle}</p>
+            <p className="text-[#2563eb]/75 text-sm mb-4">{data.subtitle}</p>
             <p className="text-gray-600 max-w-2xl mx-auto leading-relaxed">
               {data.description}
             </p>

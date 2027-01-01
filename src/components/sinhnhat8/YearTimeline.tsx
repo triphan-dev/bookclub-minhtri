@@ -8,6 +8,7 @@ import {
   Lightbulb,
   Rocket,
   Sparkles,
+  Star,
   Target,
   Trophy
 } from "lucide-react";
@@ -23,11 +24,17 @@ import {
   Year2023,
   Year2024,
   Year2025,
+  Year2026,
   YearData,
   YearSkeleton
 } from "./Years";
 
-// 8 years of CLB history data (2018-2025)
+const IMAGES_2026 = Array.from(
+  { length: 29 },
+  (_, i) => `2026-${String(i + 1).padStart(2, "0")}.jpg`
+);
+
+// 9 milestones of CLB history data (2018-2026)
 const yearData: YearData[] = [
   {
     year: 2018,
@@ -92,6 +99,14 @@ const yearData: YearData[] = [
     description: "Tiếp tục phát triển với nhiều dự án mới, chuẩn bị cho lễ kỷ niệm 8 năm thành lập. Một hành trình đáng tự hào với hơn 400 thành viên.",
     icon: Rocket,
     images: ["2025-1.jpg", "2025-2.jpg", "2025-3.jpg", "2025-4.jpg", "2025-5.jpg", "2025-6.jpg", "2025-7.jpg", "2025-8.jpg", "2025-9.jpg", "2025-10.jpg"],
+  },
+  {
+    year: 2026,
+    title: "Rực rỡ",
+    subtitle: "Dấu ấn hành trình 2026",
+    description: "Một năm bứt phá với Ngày Sách & Văn hóa đọc Việt Nam lần thứ 5, Hành trình Về Nguồn 02/09, Bằng khen Hội Sinh viên TP. Cần Thơ, tuyển thành viên mới, họp mặt Tân thành viên & 20/10 cùng Cuộc thi Rung Chuông Vàng.",
+    icon: Star,
+    images: IMAGES_2026,
   },
 ];
 
@@ -171,6 +186,10 @@ export default function YearTimeline() {
 
       <Suspense fallback={<YearSkeleton variant="hero" />}>
         <Year2025 data={yearData[7]} onOpenLightbox={handleOpenLightbox} />
+      </Suspense>
+
+      <Suspense fallback={<YearSkeleton variant="hero" />}>
+        <Year2026 data={yearData[8]} onOpenLightbox={handleOpenLightbox} />
       </Suspense>
 
       <CelebrationSection />

@@ -28,14 +28,14 @@ export default function Year2021({ data, onOpenLightbox }: YearComponentProps) {
         <ScrollReveal>
           {/* Centered header */}
           <div className="text-center mb-12">
-            <div className="w-16 h-16 bg-[#3949AB] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
+            <div className="w-16 h-16 bg-gradient-to-br from-[#102f63] to-[#2563eb] rounded-2xl flex items-center justify-center mx-auto mb-4 shadow-lg">
               <Icon className="w-8 h-8 text-white" />
             </div>
-            <p className="text-[#3949AB] text-4xl font-light mb-1">{data.year}</p>
+            <p className="text-[#102f63] text-4xl font-light mb-1">{data.year}</p>
             <h3 className="text-2xl text-gray-800 font-light mb-1" style={{ fontFamily: "serif" }}>
               {data.title}
             </h3>
-            <p className="text-[#3949AB]/60 text-sm mb-4">{data.subtitle}</p>
+            <p className="text-[#2563eb]/75 text-sm mb-4">{data.subtitle}</p>
             <p className="text-gray-600 leading-relaxed max-w-2xl mx-auto">{data.description}</p>
           </div>
         </ScrollReveal>
@@ -95,7 +95,7 @@ export default function Year2021({ data, onOpenLightbox }: YearComponentProps) {
                   onClick={() => setCurrentIndex(i)}
                   className={`w-2.5 h-2.5 rounded-full transition-all ${
                     i === currentIndex
-                      ? "bg-[#3949AB] w-8"
+                      ? "bg-[#1b4ca1] w-8"
                       : "bg-gray-300 hover:bg-gray-400"
                   }`}
                 />

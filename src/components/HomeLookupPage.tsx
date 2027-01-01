@@ -43,10 +43,10 @@ export default function HomeLookupPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#2d265e] text-gray-900">
+    <div className="min-h-screen flex flex-col bg-[#091a34] text-gray-900">
       <section className="flex-1 flex flex-col items-center justify-center px-4 sm:px-6 py-12 relative overflow-hidden">
-        {/* Deep cosmic indigo-violet backdrop */}
-        <div className="absolute inset-0 bg-gradient-to-b from-[#3f4488] via-[#2e2761] to-[#1e1844]" />
+        {/* Deep royal blue backdrop */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#133873] via-[#0d2549] to-[#091a34]" />
 
         {/* Subtle ornamental pattern */}
         <div
@@ -61,7 +61,7 @@ export default function HomeLookupPage() {
         <motion.div
           animate={{ y: [-20, 20, -20], x: [-6, 6, -6] }}
           transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
-          className="absolute top-16 left-[8%] w-36 h-36 border border-[#e8c97a]/15 rounded-full pointer-events-none"
+          className="hidden sm:block absolute top-16 left-[8%] w-36 h-36 border border-[#e8c97a]/15 rounded-full pointer-events-none"
         />
         <motion.div
           animate={{ y: [18, -18, 18], rotate: [0, 360] }}
@@ -166,7 +166,7 @@ export default function HomeLookupPage() {
                 </div>
               </div>
 
-              <p className="text-[10px] sm:text-[10.5px] tracking-[0.22em] uppercase text-[#5c5370] font-semibold">
+              <p className="text-[10px] sm:text-[10.5px] tracking-[0.22em] uppercase text-[#3b5578] font-semibold">
                 {eventConfig.fullTitle}
               </p>
 
@@ -176,12 +176,12 @@ export default function HomeLookupPage() {
                 </span>
               </div>
 
-              {/* Royal Indigo Event Emblem Strip */}
+              {/* Royal Blue Event Emblem Strip */}
               <div
                 className="mt-4 rounded-2xl px-4 py-4 border border-[#d4af37]/45 shadow-inner relative overflow-hidden"
                 style={{
                   background:
-                    "linear-gradient(155deg, #3e377d 0%, #2f2863 60%, #241e50 100%)",
+                    "linear-gradient(155deg, #1b4ca1 0%, #143b7d 58%, #102f63 100%)",
                 }}
               >
                 <div className="absolute inset-0 paper-grain-dark" aria-hidden="true" />
@@ -243,12 +243,12 @@ export default function HomeLookupPage() {
               {/* Addressee Label Lookup Form */}
               <div className="text-left">
                 <p
-                  className="text-center text-base sm:text-lg font-medium italic text-[#2f2863]"
+                  className="text-center text-base sm:text-lg font-medium italic text-[#102f63]"
                   style={{ fontFamily: "var(--font-playfair), Georgia, serif" }}
                 >
                   Kính gửi thành viên CLB...
                 </p>
-                <p className="text-center text-[11.5px] text-[#6a617a] mt-0.5 mb-3.5">
+                <p className="text-center text-[11.5px] text-[#566f90] mt-0.5 mb-3.5">
                   Nhập MSSV hoặc STT để nhận phong bì thiệp mời cá nhân hóa
                 </p>
 
@@ -264,7 +264,7 @@ export default function HomeLookupPage() {
                       }}
                       placeholder="Nhập MSSV hoặc STT của bạn..."
                       aria-label="Nhập MSSV hoặc STT của bạn"
-                      className="w-full pl-10 pr-4 py-3 bg-[#fffdf9] border-0 border-b-2 border-[#c9a959] focus:border-[#3949AB] text-[#1f1a3d] placeholder-[#9a92a5] outline-none transition-colors rounded-t-lg shadow-xs text-sm font-medium"
+                      className="w-full pl-10 pr-4 py-3 bg-[#fffdf9] border-0 border-b-2 border-[#c9a959] focus:border-[#2563eb] text-[#091a34] placeholder-[#8297b2] outline-none transition-colors rounded-t-lg shadow-xs text-sm font-medium"
                     />
                   </div>
 

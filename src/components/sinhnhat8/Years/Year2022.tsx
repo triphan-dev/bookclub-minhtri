@@ -9,7 +9,7 @@ export default function Year2022({ data, onOpenLightbox }: YearComponentProps) {
   const Icon = data.icon;
 
   return (
-    <section className="py-24 bg-[#3949AB] text-white relative overflow-hidden">
+    <section className="py-24 bg-gradient-to-b from-[#0d2549] via-[#102f63] to-[#1b4ca1] text-white relative overflow-hidden">
       <div className="absolute inset-0 opacity-10">
         <div className="absolute top-10 left-10 w-40 h-40 border border-white rounded-full" />
         <div className="absolute bottom-10 right-10 w-60 h-60 border border-white rounded-full" />

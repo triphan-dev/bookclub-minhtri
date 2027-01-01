@@ -9,5 +9,6 @@ export { default as Year2022 } from "./Year2022";
 export { default as Year2023 } from "./Year2023";
 export { default as Year2024 } from "./Year2024";
 export { default as Year2025 } from "./Year2025";
+export { default as Year2026 } from "./Year2026";
 export { default as YearSkeleton } from "./YearSkeleton";
 
